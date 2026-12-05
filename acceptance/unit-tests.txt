@@ -44,8 +44,9 @@ test_actual_remote_worker_renders_two_copy_variants_and_downloads_them (test_col
 ⬇️ <TEMP_DIR>
 ⬇️ <TEMP_DIR>
 ok
-test_actual_worker_composes_director_shots_before_downloading (test_colab_remake_transport.ColabRemakeTransportTests.test_actual_worker_composes_director_shots_before_downloading) ... 🚀 启动 Colab CPU：h3skill-v3-15aef51b143e
+test_actual_worker_composes_director_shots_before_downloading (test_colab_remake_transport.ColabRemakeTransportTests.test_actual_worker_composes_director_shots_before_downloading) ... 🚀 启动 Colab CPU：h3skill-v3-d2890b1643bb
 ⬆️ 上传 2 个输入素材…
+[ 0.0 分] generating
 [ 0.0 分] generating · a:done
 [ 0.0 分] composing · a:done b:done
 [ 0.0 分] finished · a:done b:done director-delivery:done
@@ -68,6 +69,7 @@ test_remote_upload_dedup_and_skip_intermediates_save_bandwidth (test_colab_remak
 ♻️ 复用远端已缓存的 1 个输入素材（0 字节重传）
 [ 0.0 分] starting
 [ 0.0 分] generating
+[ 0.0 分] generating · variant001__remake_001:done variant001__remake_001_subtitles:done delivery:done
 [ 0.0 分] finished · variant001__remake_001:done variant001__remake_001_subtitles:done delivery:done
 ⬇️ <TEMP_DIR>
 ⬇️ <TEMP_DIR>
@@ -122,6 +124,8 @@ test_audio_metadata_is_actual (test_media.MediaTests.test_audio_metadata_is_actu
 test_staging_uses_bytes_not_path_or_size (test_media.MediaTests.test_staging_uses_bytes_not_path_or_size) ... ok
 test_picture_reuses_fl2va_and_downloads_are_deduplicated (test_model_registry.ModelRegistryTests.test_picture_reuses_fl2va_and_downloads_are_deduplicated) ... ok
 test_profiles_route_by_task (test_model_registry.ModelRegistryTests.test_profiles_route_by_task) ... ok
+test_h3_image_supports_16_refs_align_and_rejects_upsample_or_17_refs (test_picture_profiles.PictureTests.test_h3_image_supports_16_refs_align_and_rejects_upsample_or_17_refs) ... ok
+test_h3_image_t2i_uses_native_6step_conditioning_and_shared_encoder (test_picture_profiles.PictureTests.test_h3_image_t2i_uses_native_6step_conditioning_and_shared_encoder) ... ok
 test_lora_uses_fl2va_and_target_is_not_reordered (test_picture_profiles.PictureTests.test_lora_uses_fl2va_and_target_is_not_reordered) ... ok
 test_standalone_has_no_lora (test_picture_profiles.PictureTests.test_standalone_has_no_lora) ... ok
 test_both_skill_entrypoints_and_openai_yaml_exist (test_plugin_compat.PluginAndSkillCompatTests.test_both_skill_entrypoints_and_openai_yaml_exist) ... ok
@@ -176,6 +180,6 @@ test_voice_references_and_seed_are_wired (test_tts.TTSTests.test_voice_reference
 test_confirmed_anchors_and_source_video_are_connected_to_ripple (test_video_edit.VideoEditTests.test_confirmed_anchors_and_source_video_are_connected_to_ripple) ... ok
 
 ----------------------------------------------------------------------
-Ran 93 tests in 7.189s
+Ran 95 tests in 7.523s
 
 OK

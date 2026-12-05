@@ -68,6 +68,24 @@
         "text_encoders__p-h3-image_prompt_upsampler_bf16"
       ]
     },
+    "h3-image-int8": {
+      "id": "h3-image-int8",
+      "components": [
+        "diffusion_models__minimax_h3_image_pruned_int8_convrot",
+        "text_encoders__qwen3vl_32b_minimax_h3_int8_convrot",
+        "vae__minimax_h3_image_vae_fp16"
+      ],
+      "code_ready": true,
+      "gpu_verified": false,
+      "family": "h3-image",
+      "sampling": {
+        "normal_steps": 6,
+        "fast_steps": 6,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple"
+      }
+    },
     "h3-guides": {
       "id": "h3-guides",
       "components": [

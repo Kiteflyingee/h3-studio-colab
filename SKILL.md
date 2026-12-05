@@ -28,7 +28,7 @@ description: 通过 Google Colab CLI 调用云端 GPU 完成视频换人/换物�
 
 | 目标产物 | 任务配置（`type` 与模式） | 默认锁定配置（`profile`） |
 |---|---|---|
-| **静态图片** | `type: "image"`：文生图或最多 8 张 `@图片N` 参考精修（`align_to_first: true` 可锁死 `@图片1` 背景） | `ph3-lora-int8`（可选轻量 `ph3-standalone-w4a8`） |
+| **静态图片** | `type: "image"`：文生图或多参考精修（`ph3-*` 最多 8 张、`h3-image-int8` 最多 16 张 `@图片N` 且原生支持至 `4K` / 6 步 CFG 1.0；`align_to_first: true` 可锁死 `@图片1` 背景） | `ph3-lora-int8`（可选独立 `h3-image-int8` / 轻量 `ph3-standalone-w4a8`） |
 | **无参考视频** | `type: "video"`：纯文字（`mode: "text"`）或**单/双张图钉死为首帧/尾帧**（`mode: "frames"`，填 `first`/`last`） | `h3-fl2va-int8` |
 | **有素材参考视频** | `type: "video"`：自由参考角色/场景/视频/音色（`mode: "ref"`，引用 `@图片1` `@视频1` `@音频1`）；指定秒数卡画面（`mode: "guides"`）；边缘等控制视频（`mode: "control"`）；单段往后续拍（填 `extend`，含上下文 ≤15s） | `h3-ref2va-int8` / `h3-guides` / `h3-control-union`<br>*(加速可选 `fasth3-omni-int8` / `prism-dmad-pdmd-int8`)* |
 | **单段关键帧传播** | `type: "video_edit"`：已有切好的单段视频 + 1–16 张精修锚点图 `anchors:[{"frame":0,"image":"..."}]` | `h3-ripple`（6 步 LCM） |

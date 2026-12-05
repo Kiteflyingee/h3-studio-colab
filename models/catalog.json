@@ -540,6 +540,66 @@
       "size_bytes": 298280360,
       "sha256": "557eee935073acf8e507f228c1763bfe7379b1aae03bb3da0770a20a62fc6232",
       "license_url": "https://huggingface.co/WepeNerd/H3_Ripple/blob/101969829e55a3510dcd496dfa638bc2de04138a/README.md"
+    },
+    "diffusion_models__minimax_h3_image_pruned_bf16": {
+      "id": "diffusion_models__minimax_h3_image_pruned_bf16",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "diffusion_models/minimax_h3_image_pruned_bf16.safetensors",
+      "relative_target": "diffusion_models/minimax_h3_image_pruned_bf16.safetensors",
+      "size_bytes": 40234657162,
+      "sha256": "a767f5325db019588b3491a93d80288d336c826a7aeb87bec67675e554367222",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    "diffusion_models__minimax_h3_image_pruned_int8_convrot": {
+      "id": "diffusion_models__minimax_h3_image_pruned_int8_convrot",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+      "relative_target": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+      "size_bytes": 20979314802,
+      "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    "diffusion_models__minimax_h3_image_pruned_w4a8": {
+      "id": "diffusion_models__minimax_h3_image_pruned_w4a8",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
+      "relative_target": "diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
+      "size_bytes": 12549794530,
+      "sha256": "517cc19b85348386f4df7c806dce80d839d0899e7cdaa3e1dbb09de964381dbb",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    "vae__minimax_h3_image_vae_fp16": {
+      "id": "vae__minimax_h3_image_vae_fp16",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "vae/minimax_h3_image_vae_fp16.safetensors",
+      "relative_target": "vae/minimax_h3_image_vae_fp16.safetensors",
+      "size_bytes": 1168505312,
+      "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    "text_encoders__qwen3_5_9b_w4a8_gptq": {
+      "id": "text_encoders__qwen3_5_9b_w4a8_gptq",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "relative_target": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "size_bytes": 7343591088,
+      "sha256": "4cc6a1543ad2061806da46f35f90cadb4801dcba246c44782cf42ec0feb6407c",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    "text_encoders__qwen3_8_27b_minimax_h3_image_pe_w4a8_gptq": {
+      "id": "text_encoders__qwen3_8_27b_minimax_h3_image_pe_w4a8_gptq",
+      "repo": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "file": "text_encoders/qwen3.8_27b_minimax_h3_image_pe_w4a8_gptq.safetensors",
+      "relative_target": "text_encoders/qwen3.8_27b_minimax_h3_image_pe_w4a8_gptq.safetensors",
+      "size_bytes": 17286101484,
+      "sha256": "296e29695661323009f220a52eef0f58e981400b4c324fc8e8a19f46cdbf0fac",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
     }
   }
 }

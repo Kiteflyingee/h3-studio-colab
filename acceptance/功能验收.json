@@ -80,6 +80,23 @@
       "limitations": "真实GPU输出尚未生成和人工复核"
     },
     {
+      "capability": "MiniMax-H3-Image 独立生图/多参考编辑（6步 CFG 1.0，支持至 4K 与 16 参考图，复用 H3 文本编码器）",
+      "profile": "h3-image-int8",
+      "version": "dependencies.lock.json + models/catalog.json",
+      "code_ready": true,
+      "environment_ready": null,
+      "gpu_verified": false,
+      "gpu_applicable": true,
+      "quality_reviewed": false,
+      "evidence": [
+        "tests/test_picture_profiles.py",
+        "workflows/h3_image_api.json",
+        "workflows/native/h3-image.json",
+        "acceptance/verification.json"
+      ],
+      "limitations": "暂未内置 TextGenerateV2 提示词扩写（upsample 需为 false）；真实GPU输出尚未生成和人工复核"
+    },
+    {
       "capability": "TTS/参考声音",
       "profile": "h3-tts32-native",
       "version": "dependencies.lock.json + models/catalog.json",

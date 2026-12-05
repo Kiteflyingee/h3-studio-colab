@@ -1,5 +1,5 @@
 {
-  "python": "3.14.2",
+  "python": "3.12.12",
   "ffmpeg_available": true,
   "gpu_test_executed": false,
   "checks": {
@@ -15,7 +15,7 @@
       ],
       "exit_code": 0,
       "log": "unit-tests.txt",
-      "test_count": 93
+      "test_count": 95
     },
     "export-graphs": {
       "command": [

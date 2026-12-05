@@ -1,11 +1,11 @@
 {
   "comfyui": {
     "repo": "Comfy-Org/ComfyUI",
-    "commit": "ee34406f56f84f6bc89996b8b77a4bedec98a2b9"
+    "commit": "8c0b9b2e2c908dc4c708eae46b65b08ee90a9d6a"
   },
   "workflow_templates": {
     "repo": "Comfy-Org/workflow_templates",
-    "commit": "37da976016cf4a83105e66280f916d13fabc25ac"
+    "commit": "be42bbea934d80421cbb5b3c3959850af54f46bd"
   },
   "gpu_verified": false,
   "custom_nodes": {

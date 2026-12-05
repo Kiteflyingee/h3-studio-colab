@@ -23,7 +23,7 @@ def select_profile(job, inventory=None):
         kind = job['type']
         mode = job.get('mode', 'ref')
         allowed = {
-            'image': {'ph3-lora-int8', 'ph3-standalone-w4a8'},
+            'image': {'ph3-lora-int8', 'ph3-standalone-w4a8', 'h3-image-int8'},
             'tts': {'h3-tts32-native'},
             'video_edit': {'h3-ripple'},
             'subtitle_replace': {'media-only'},

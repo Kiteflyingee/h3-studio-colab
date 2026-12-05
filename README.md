@@ -224,7 +224,7 @@ python scripts/h3studio.py run examples/advanced-v3.json --session <SESSION> --c
 ```
 
 Supported job `type` values:
-- `image`: text-to-image or multi-reference editing (up to 8 reference images; `align_to_first: true` locks untouched background pixels to the first image).
+- `image`: text-to-image or multi-reference editing (default `ph3-lora-int8` up to 8 refs; optional standalone `h3-image-int8` for 6-step native up to `4K` with up to 16 refs reusing the H3 text encoder; `align_to_first: true` locks untouched background pixels to the first image).
 - `video`: supports text-only (`text`), pinned start/end frames (`frames`), multi-asset references (`ref`), timestamped visual guides (`guides`), structural control video (`control`), and clip continuation (`extend`).
 - `video_edit`: propagates 1–16 edited `anchors` across a pre-cut video clip.
 - `tts`: generates 2–15s speech from text and up to 3 reference voice clips.
@@ -298,4 +298,4 @@ Source code in this repository is released under the [MIT License](LICENSE). Ups
 
 - [ComfyUI](https://github.com/Comfy-Org/ComfyUI) and [workflow_templates](https://github.com/Comfy-Org/workflow_templates) — node execution runtime and official workflow templates
 - [ComfyUI-WepeNerd](https://github.com/WepeNerd/ComfyUI-WepeNerd) (`H3_Ripple` / `QwenEditAlignComposite`) — keyframe video propagation and affine alignment compositing nodes
-- MiniMax H3 / P-H3-Image model authors — video, image editing, and speech synthesis weights
+- MiniMax H3 / MiniMax-H3-Image / P-H3-Image model authors — video, image generation/editing, and speech synthesis weights

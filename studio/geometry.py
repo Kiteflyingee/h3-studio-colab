@@ -3,7 +3,7 @@ import random
 import re
 
 FPS = 24
-IMAGE_SIZES = {"1K": 1024, "1.3K": 1344, "1.6K": 1664, "2K": 2048, "2.7K": 2720}
+IMAGE_SIZES = {"1K": 1024, "1.3K": 1344, "1.6K": 1664, "2K": 2048, "2.7K": 2720, "3K": 3104, "4K": 4096}
 ASPECTS = {"16:9": (16, 9), "9:16": (9, 16), "1:1": (1, 1), "4:3": (4, 3), "3:4": (3, 4), "21:9": (21, 9)}
 LABEL = {"image": "Picture", "video": "Video", "audio": "Audio"}
 LITERAL_RE = re.compile(r"<(Picture|Video|Audio) (\d+)>")

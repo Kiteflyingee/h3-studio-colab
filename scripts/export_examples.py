@@ -18,6 +18,7 @@ def main():
         ('h3-frames', dict(base, mode='frames', first='reference.png'), {'first': image}),
         ('h3-ref', dict(base, mode='ref', prompt='@图片1 walks by a lake.'), {'inputs': [image]}),
         ('picture', {'id': 'preview', 'type': 'image', 'prompt': 'A product photo.', 'seed': 42}, {}),
+        ('h3-image', {'id': 'preview', 'type': 'image', 'profile': 'h3-image-int8', 'prompt': 'A product photo.', 'aspect': '9:16', 'size': '2K', 'seed': 42}, {}),
         ('tts', {'id': 'preview', 'type': 'tts', 'prompt': 'A woman says hello.', 'seconds': 4, 'seed': 42}, {}),
         ('h3-guides', dict(base, mode='guides', guides=[{'at_seconds': 0}, {'at_seconds': 2}]), {'guides': [{'at_seconds': 0, 'media': image}, {'at_seconds': 2, 'media': image}]}),
         ('h3-control', dict(base, mode='control'), {'control': {'kind': 'canny', 'video': video, 'preprocess': True}}),

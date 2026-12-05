@@ -224,7 +224,7 @@ python scripts/h3studio.py run examples/advanced-v3.json --session <SESSION> --c
 ```
 
 支持的任务类型（`type`）：
-- `image`：文生图或多参考图改图（最多 8 张参考图，设 `align_to_first: true` 可锁住第一张图的背景）。
+- `image`：文生图或多参考图改图（默认 `ph3-lora-int8` 最多 8 张参考图，可选独立 `h3-image-int8` 6 步直出最高 `4K` 且最多 16 张参考图、复用 H3 文本编码器；设 `align_to_first: true` 可锁住第一张图的背景）。
 - `video`：支持纯文本（`text`）、指定首尾帧（`frames`）、多素材自由参考（`ref`）、按秒卡画面（`guides`）、控制视频（`control`）以及镜头续拍（`extend`）。
 - `video_edit`：对切好的单段视频传入改好的关键帧列表 `anchors`，扩散到整段视频。
 - `tts`：根据文本和最多 3 段参考音频生成 2–15 秒配音。
@@ -300,4 +300,4 @@ python scripts/verify_release.py
 
 - [ComfyUI](https://github.com/Comfy-Org/ComfyUI) 与 [workflow_templates](https://github.com/Comfy-Org/workflow_templates)：底层节点执行环境与官方工作流模板
 - [ComfyUI-WepeNerd](https://github.com/WepeNerd/ComfyUI-WepeNerd)（`H3_Ripple` / `QwenEditAlignComposite`）：关键帧视频扩散与仿射对齐合成节点
-- MiniMax H3 / P-H3-Image 系列模型：视频、图像编辑与语音生成权重
+- MiniMax H3 / MiniMax-H3-Image / P-H3-Image 系列模型：视频、图像生成/编辑与语音生成权重

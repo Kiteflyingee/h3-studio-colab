@@ -8,7 +8,7 @@ TYPES = {'image', 'video', 'video_edit', 'tts', 'subtitle_replace', 'voice_repla
 COMMON = {'id', 'type', 'profile', 'seed', 'timeout', 'depends_on', 'output', 'metadata'}
 FIELDS = {
     'media_copy': {'source_video', 'seconds'},
-    'image': {'prompt', 'inputs', 'aspect', 'size', 'width', 'height', 'upsample', 'align_to_first', 'align_mask'},
+    'image': {'prompt', 'inputs', 'aspect', 'size', 'width', 'height', 'steps', 'upsample', 'align_to_first', 'align_mask'},
     'video': {
         'prompt', 'inputs', 'mode', 'first', 'last', 'extend', 'extension_output', 'seconds',
         'aspect', 'resolution', 'intensity', 'fast', 'steps', 'video_vae', 'guides', 'control',
@@ -143,7 +143,8 @@ def validate_manifest(manifest, base_dir):
                 errors.append(f'{jid}：extension_output 无效')
             if job.get('intensity', 'off') not in {'off', 'low', 'mid', 'high'}:
                 errors.append(f'{jid}：intensity 无效')
-        for key, limit in (('inputs', 8 if kind == 'image' else 12), ('voices', 3)):
+        input_limit = 16 if (kind == 'image' and str(job.get('profile') or '').startswith('h3-image')) else (8 if kind == 'image' else 12)
+        for key, limit in (('inputs', input_limit), ('voices', 3)):
             value = job.get(key, [])
             if not isinstance(value, list):
                 errors.append(f'{jid}：{key} 必须是数组')

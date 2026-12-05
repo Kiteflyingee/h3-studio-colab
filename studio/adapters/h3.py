@@ -1,4 +1,4 @@
-"""原生 MiniMax H3 视频与 P-H3-Image 图片适配器。"""
+"""原生 MiniMax H3 视频、MiniMax-H3-Image 与 P-H3-Image 图片适配器。"""
 import json
 import re
 from pathlib import Path
@@ -147,10 +147,14 @@ def build_job(job, staged, profile_id):
 
 
 def build_picture(job, staged, profile_id):
-    graph = json.loads((ROOT / 'workflows/h3_picture_api.json').read_text(encoding='utf-8'))
+    cfg = profiles()[profile_id]
+    family = cfg.get('family', 'ph3')
+    is_h3_image = family == 'h3-image'
+    max_refs = 16 if is_h3_image else 8
     refs = staged.get('inputs', [])
-    if len(refs) > 8 or any(r['kind'] != 'image' for r in refs):
-        raise ValueError('图片编辑只接受最多 8 张图片')
+    if len(refs) > max_refs or any(r['kind'] != 'image' for r in refs):
+        label = 'MiniMax-H3-Image ' if is_h3_image else ''
+        raise ValueError(f'{label}图片编辑只接受最多 {max_refs} 张图片')
     prompt = job['prompt']
 
     def mention(match):
@@ -161,42 +165,65 @@ def build_picture(job, staged, profile_id):
 
     prompt = re.sub(r'@(?:图片|圖片|Image)\s*(\d+)', mention, prompt, flags=re.I)
     w, h = G.image_dims(job.get('aspect', 'auto'), job.get('size', '2K'), refs)
-    graph['iu']['inputs']['unet_name'] = component_name(profile_id, 'diffusion_models')
-    graph['il']['inputs']['clip_name'] = component_name(profile_id, 'text_encoders', 'text_encoder')
-    graph['iv']['inputs']['vae_name'] = component_name(profile_id, 'vae')
-    graph['ienc']['inputs'].update(prompt=prompt, width=int(job.get('width') or w), height=int(job.get('height') or h))
-    graph['in']['inputs']['noise_seed'] = int(job.get('seed', 0))
-    graph['isave']['inputs']['filename_prefix'] = 'h3studio/' + job['id']
-    if profile_id == 'ph3-standalone-w4a8':
-        G.bypass(graph, 'ilo')
-    for i, item in enumerate(refs, 1):
-        graph[f'ir{i}'] = node('LoadImage', image=item['name'])
-        graph['ienc']['inputs'][f'images.image_{i}'] = [f'ir{i}', 0]
-    if job.get('upsample'):
-        key = profiles()[profile_id]['upsampler_components'][0]
-        model = catalog()[key]['relative_target'].split('/', 1)[1]
-        graph['upclip'] = node('CLIPLoader', clip_name=model, type='minimax', device='default')
-        graph['upsample'] = node(
-            'TextGenerate',
-            clip=['upclip', 0],
-            prompt=f'Aspect ratio: {job.get("aspect", "1:1")}\nRequest: {prompt}',
-            max_length=2048,
-            sampling_mode='off',
-            thinking=True,
-            use_default_template=True,
-            mtp='auto',
+    if is_h3_image:
+        if job.get('upsample'):
+            raise ValueError('h3-image-int8 暂未内置 TextGenerateV2 提示词扩写，请关闭 upsample 或直接提供完整提示词')
+        graph = json.loads((ROOT / 'workflows/h3_image_api.json').read_text(encoding='utf-8'))
+        sampling = cfg.get('sampling', {})
+        graph['iu']['inputs']['unet_name'] = component_name(profile_id, 'diffusion_models')
+        graph['il']['inputs']['clip_name'] = component_name(profile_id, 'text_encoders')
+        graph['iv']['inputs']['vae_name'] = component_name(profile_id, 'vae')
+        graph['ienc']['inputs'].update(prompt=prompt, width=int(job.get('width') or w), height=int(job.get('height') or h))
+        graph['isamp']['inputs'].update(
+            seed=int(job.get('seed', 0)),
+            steps=int(job.get('steps') or sampling.get('normal_steps', 6)),
+            cfg=float(sampling.get('cfg', 1.0)),
+            sampler_name=sampling.get('sampler', 'euler'),
+            scheduler=sampling.get('scheduler', 'simple'),
+            denoise=1.0,
         )
-        if refs:
-            for i, _ in enumerate(refs, 1):
-                graph[f'upscale{i}'] = node(
-                    'ImageScale', image=[f'ir{i}', 0], upscale_method='lanczos', width=1024, height=1024, crop='disabled'
-                )
-            previous = ['upscale1', 0]
-            for i in range(2, len(refs) + 1):
-                graph[f'upbatch{i}'] = node('ImageBatch', image1=previous, image2=[f'upscale{i}', 0])
-                previous = [f'upbatch{i}', 0]
-            graph['upsample']['inputs']['image'] = previous
-        graph['ienc']['inputs']['prompt'] = ['upsample', 0]
+        graph['isave']['inputs']['filename_prefix'] = 'h3studio/' + job['id']
+        for i, item in enumerate(refs, 1):
+            graph[f'ir{i}'] = node('LoadImage', image=item['name'])
+            graph['ienc']['inputs'][f'images.image_{i}'] = [f'ir{i}', 0]
+    else:
+        graph = json.loads((ROOT / 'workflows/h3_picture_api.json').read_text(encoding='utf-8'))
+        graph['iu']['inputs']['unet_name'] = component_name(profile_id, 'diffusion_models')
+        graph['il']['inputs']['clip_name'] = component_name(profile_id, 'text_encoders', 'text_encoder')
+        graph['iv']['inputs']['vae_name'] = component_name(profile_id, 'vae')
+        graph['ienc']['inputs'].update(prompt=prompt, width=int(job.get('width') or w), height=int(job.get('height') or h))
+        graph['in']['inputs']['noise_seed'] = int(job.get('seed', 0))
+        graph['isave']['inputs']['filename_prefix'] = 'h3studio/' + job['id']
+        if profile_id == 'ph3-standalone-w4a8':
+            G.bypass(graph, 'ilo')
+        for i, item in enumerate(refs, 1):
+            graph[f'ir{i}'] = node('LoadImage', image=item['name'])
+            graph['ienc']['inputs'][f'images.image_{i}'] = [f'ir{i}', 0]
+        if job.get('upsample'):
+            key = cfg['upsampler_components'][0]
+            model = catalog()[key]['relative_target'].split('/', 1)[1]
+            graph['upclip'] = node('CLIPLoader', clip_name=model, type='minimax', device='default')
+            graph['upsample'] = node(
+                'TextGenerate',
+                clip=['upclip', 0],
+                prompt=f'Aspect ratio: {job.get("aspect", "1:1")}\nRequest: {prompt}',
+                max_length=2048,
+                sampling_mode='off',
+                thinking=True,
+                use_default_template=True,
+                mtp='auto',
+            )
+            if refs:
+                for i, _ in enumerate(refs, 1):
+                    graph[f'upscale{i}'] = node(
+                        'ImageScale', image=[f'ir{i}', 0], upscale_method='lanczos', width=1024, height=1024, crop='disabled'
+                    )
+                previous = ['upscale1', 0]
+                for i in range(2, len(refs) + 1):
+                    graph[f'upbatch{i}'] = node('ImageBatch', image1=previous, image2=[f'upscale{i}', 0])
+                    previous = [f'upbatch{i}', 0]
+                graph['upsample']['inputs']['image'] = previous
+            graph['ienc']['inputs']['prompt'] = ['upsample', 0]
     if job.get('align_to_first'):
         if not refs:
             raise ValueError('align_to_first 需要至少 1 张源参考图片作为对齐基准')

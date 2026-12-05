@@ -4,10 +4,15 @@ import math
 import re
 from pathlib import Path
 
-TYPES = {'image', 'video', 'video_edit', 'tts', 'subtitle_replace', 'voice_replace', 'media_copy'}
+TYPES = {'image', 'video', 'video_edit', 'tts', 'subtitle_replace', 'voice_replace', 'media_copy', 'camera_project'}
 COMMON = {'id', 'type', 'profile', 'seed', 'timeout', 'depends_on', 'output', 'metadata'}
 FIELDS = {
     'media_copy': {'source_video', 'seconds'},
+    'camera_project': {
+        'panorama', 'yaw', 'pitch', 'roll', 'fov', 'fov_axis', 'cam_height',
+        'aspect', 'size', 'width', 'height', 'skeleton_style', 'primary',
+        'outputs', 'show_labels', 'show_grid', 'actors',
+    },
     'image': {'prompt', 'inputs', 'aspect', 'size', 'width', 'height', 'steps', 'upsample', 'align_to_first', 'align_mask'},
     'video': {
         'prompt', 'inputs', 'mode', 'first', 'last', 'extend', 'extension_output', 'seconds',
@@ -21,7 +26,7 @@ FIELDS = {
     'subtitle_replace': {'source_video', 'plan', 'subtitles', 'font', 'clear_regions', 'seconds'},
     'voice_replace': {'source_video', 'voice', 'options', 'seconds'},
 }
-FILE_KEYS = ('first', 'last', 'source_video', 'voice', 'font', 'align_mask')
+FILE_KEYS = ('first', 'last', 'source_video', 'voice', 'font', 'align_mask', 'panorama')
 
 
 def file_slots(job):
@@ -168,6 +173,9 @@ def validate_manifest(manifest, base_dir):
             errors.append(f'{jid}：缺少 source_video')
         if kind == 'video_edit' and not job.get('anchors'):
             errors.append(f'{jid}：video_edit (H3 Ripple) 需提供 anchors 关键帧数组；整片复刻请先运行 remake-anchors')
+        if kind == 'camera_project':
+            from .camera_stage import validate_camera_job
+            errors.extend(validate_camera_job(job, jid))
         seen.add(jid)
     return errors
 

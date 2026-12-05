@@ -228,6 +228,7 @@ python scripts/h3studio.py run examples/advanced-v3.json --session <SESSION> --c
 - `video`：支持纯文本（`text`）、指定首尾帧（`frames`）、多素材自由参考（`ref`）、按秒卡画面（`guides`）、控制视频（`control`）以及镜头续拍（`extend`）。
 - `video_edit`：对切好的单段视频传入改好的关键帧列表 `anchors`，扩散到整段视频。
 - `tts`：根据文本和最多 3 段参考音频生成 2–15 秒配音。
+- `camera_project`（`media-only`，免 GPU）：将 360° 等距柱状全景图纯旋转切出任意画幅透视底图（原生支持 9:16 竖屏 1K–4K），并叠加多人 3D 色块人偶 / OpenPose 骨骼（输出 `*_plate.png` / `*_pose.png` / `*_composite.png`），供下游 `image` 任务通过 `@CAM_ID` 串联生图。
 - `voice_replace` / `subtitle_replace`：将配音贴入指定时间段、擦除原视频固定区域字幕并烧录新字幕。
 
 ---
@@ -256,6 +257,7 @@ python scripts/h3studio.py stop --all                      # 不用时立刻关�
 | `remake-compile` | 仅在本地编译出改版任务清单，不发起远端执行 |
 | `remake-render` | 改版第二步：读取已确认的关键帧渲染全片并合成配音/字幕 |
 | `director-compile` / `director-render` / `director-compose` | 多镜头分镜编译时间线、云端渲染与本地合片 |
+| `scene-stage` | 生成零依赖离线 WebGL 360° 机位与多人骨骼占位台 `stage.html`，可选 `--render` 本地 CPU 批量出图（免 GPU） |
 | `run` | 执行通用单件生成或后期任务清单（支持 `--resume`、`--only`、`--backend local`） |
 | `plan` / `doctor` / `models-plan` / `models-install` | 离线查看执行计划、环境体检与按 SHA256 下载校验权重 |
 

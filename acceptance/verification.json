@@ -15,7 +15,7 @@
       ],
       "exit_code": 0,
       "log": "unit-tests.txt",
-      "test_count": 95
+      "test_count": 101
     },
     "export-graphs": {
       "command": [

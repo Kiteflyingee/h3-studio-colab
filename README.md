@@ -228,6 +228,7 @@ Supported job `type` values:
 - `video`: supports text-only (`text`), pinned start/end frames (`frames`), multi-asset references (`ref`), timestamped visual guides (`guides`), structural control video (`control`), and clip continuation (`extend`).
 - `video_edit`: propagates 1–16 edited `anchors` across a pre-cut video clip.
 - `tts`: generates 2–15s speech from text and up to 3 reference voice clips.
+- `camera_project` (`media-only`, zero GPU): slices a 360° equirectangular panorama into distortion-free perspective plates (e.g. `9:16` 2K) with optional multi-actor 3D mannequin / OpenPose skeleton overlays (`*_plate.png`, `*_pose.png`, `*_composite.png`) that feed downstream `image` jobs via `@CAM_ID`.
 - `voice_replace` / `subtitle_replace`: mixes audio into `[start, end]` intervals, erases static subtitle regions, and burns in new subtitles or fixed text overlays.
 
 ---
@@ -256,6 +257,7 @@ python scripts/h3studio.py stop --all                          # Shut down all a
 | `remake-compile` | Compile the underlying remake job manifest locally without remote execution |
 | `remake-render` | Remake Step 2: propagate confirmed keyframes across shots and mix audio/subtitles |
 | `director-compile` / `director-render` / `director-compose` | Compile storyboard `timeline.html`, render shots on Colab, or stitch local clips |
+| `scene-stage` | Generate offline WebGL 360° camera + multi-actor blocking `stage.html` and optionally `--render` all `camera_project` plates on CPU (zero GPU) |
 | `run` | Execute a general single-asset or post-processing manifest (`--resume`, `--only`, `--backend local`) |
 | `plan` / `doctor` / `models-plan` / `models-install` | Offline execution planning, environment diagnostics, and SHA256-verified weight installation |
 

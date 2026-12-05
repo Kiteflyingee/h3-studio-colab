@@ -29,6 +29,7 @@ def select_profile(job, inventory=None):
             'subtitle_replace': {'media-only'},
             'voice_replace': {'media-only'},
             'media_copy': {'media-only'},
+            'camera_project': {'media-only'},
             'video': {'h3-fl2va-int8', 'h3-ref2va-int8', 'h3-guides', 'h3-control-union', 'fasth3', 'fasth3-omni-int8', 'prism-dmad-pdmd-int8'},
         }
         if chosen not in allowed.get(kind, set()):
@@ -48,7 +49,7 @@ def select_profile(job, inventory=None):
         return 'h3-tts32-native'
     if kind == 'video_edit':
         return 'h3-ripple'
-    if kind in ('subtitle_replace', 'voice_replace', 'media_copy'):
+    if kind in ('subtitle_replace', 'voice_replace', 'media_copy', 'camera_project'):
         return 'media-only'
     if job.get('extend'):
         return 'h3-ref2va-int8'

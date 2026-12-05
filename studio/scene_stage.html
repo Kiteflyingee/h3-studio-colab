@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 Studio · 360° 机位与多人骨骼占位台（离线版）</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#131b26;--card:#192332;--line:#2b3a4f;--muted:#90a4be;--text:#e8eef7;--accent:#38bdf8;--accent2:#2563eb;--danger:#7f2b3b;font:13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px}
+.badge{font-size:11px;padding:2px 7px;border-radius:999px;background:#17324d;color:#7dd3fc;border:1px solid #28567e}
+.toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,.filebtn{padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#1f2e42;color:var(--text);cursor:pointer;font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+button:hover,.filebtn:hover{border-color:#4b678a;background:#263952}
+button.primary{background:var(--accent2);border-color:#3b82f6;color:#fff}
+button.primary:hover{background:#1d4ed8}
+button.danger{background:var(--danger);border-color:#a63d51}
+button.sm{padding:3px 7px;font-size:11px}
+button.active{background:#18456c;border-color:var(--accent);color:#e0f2fe}
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:270px 1fr 310px;overflow:hidden}
+aside{background:var(--panel);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px}
+.box h2{margin:0 0 8px;font-size:12px;color:#b8c8dc;display:flex;align-items:center;justify-content:space-between;letter-spacing:.3px}
+.row{display:flex;gap:6px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+label.lbl{display:block;font-size:11px;color:var(--muted);margin:6px 0 3px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:5px 7px;border-radius:5px;border:1px solid var(--line);background:#0e1520;color:var(--text);font:inherit;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input[type=color]{width:34px;height:26px;padding:1px;border-radius:5px;border:1px solid var(--line);background:#0e1520;cursor:pointer}
+textarea{min-height:58px;resize:vertical}
+.srow{display:grid;grid-template-columns:56px 1fr 56px;gap:6px;align-items:center;margin:4px 0;font-size:11px;color:var(--muted)}
+.srow input[type=number]{padding:3px 5px;text-align:right;font-size:11px}
+.list{display:flex;flex-direction:column;gap:5px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#121a25;cursor:pointer;font-size:12px}
+.item:hover{border-color:#4b678a}
+.item.selected{border-color:var(--accent);background:#132a41}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.55)}
+.item-meta{font-size:10px;color:var(--muted)}
+.presets{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+main.stage{position:relative;background:#070a0f;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.frame-wrap{position:relative;box-shadow:0 0 0 1px rgba(56,189,248,.45),0 20px 60px rgba(0,0,0,.75);background:#000;overflow:hidden;cursor:grab}
+.frame-wrap.dragging{cursor:grabbing}
+.frame-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}
+.chip{background:rgba(12,17,24,.78);border:1px solid rgba(144,164,190,.35);backdrop-filter:blur(6px);padding:4px 9px;border-radius:6px;font-size:11px;color:#dbe7f5;font-variant-numeric:tabular-nums}
+.hud-bottom{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-size:11px;color:var(--muted)}
+.dropzone{position:absolute;inset:14px;border:2px dashed var(--accent);border-radius:12px;background:rgba(12,26,42,.78);display:none;align-items:center;justify-content:center;font-size:16px;color:#bae6fd;pointer-events:none;z-index:20}
+main.stage.drop-active .dropzone{display:flex}
+#floorMap{width:100%;height:230px;display:block;border-radius:7px;border:1px solid var(--line);background:#0c131d;cursor:crosshair}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);cursor:pointer;margin-right:8px}
+.chk input{margin:0}
+.muted{color:var(--muted);font-size:11px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16344f;border:1px solid var(--accent);color:#e0f2fe;padding:6px 14px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.show{opacity:1}
+@media(max-width:1024px){.workspace{grid-template-columns:230px 1fr 260px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>H3 Studio · 360° 机位占位台</h1>
+    <span class="badge">零 GPU · 离线 MIT</span>
+    <span id="panoName" class="muted"></span>
+  </div>
+  <div class="toolbar">
+    <label class="filebtn">加载 360° 全景图<input id="panoFile" type="file" accept="image/*" hidden></label>
+    <label class="filebtn">导入 scene.json<input id="sceneFile" type="file" accept=".json" hidden></label>
+    <button onclick="downloadPng('plate')" title="下载纯净空镜透视底图">底图 PNG</button>
+    <button onclick="downloadPng('pose')" title="下载黑底 OpenPose 骨骼图">骨骼 PNG</button>
+    <button onclick="downloadPng('composite')" title="下载场景+人偶合成图">合成 PNG</button>
+    <button onclick="exportSceneJson()">导出 scene.json</button>
+    <button class="primary" onclick="exportManifestJson()">导出 manifest.json</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="left">
+    <div class="box">
+      <h2>全局画幅与输出</h2>
+      <label class="lbl">场景标题</label>
+      <input id="sceneTitle" type="text">
+      <div class="grid2">
+        <div>
+          <label class="lbl">画幅比例</label>
+          <select id="sceneAspect"></select>
+        </div>
+        <div>
+          <label class="lbl">输出规格</label>
+          <select id="sceneSize"></select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">FOV 基准</label>
+          <select id="fovAxis">
+            <option value="vertical">垂直 FOV (竖屏推荐)</option>
+            <option value="horizontal">水平 FOV</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">人偶样式</label>
+          <select id="skelStyle">
+            <option value="mannequin">色块人偶 (推荐生图)</option>
+            <option value="hybrid">人偶 + 骨骼混合</option>
+            <option value="openpose">纯 OpenPose 骨骼</option>
+          </select>
+        </div>
+      </div>
+      <div class="srow" style="margin-top:6px">
+        <span>机位高 m</span>
+        <input id="camHeightR" type="range" min="0.4" max="3.0" step="0.05">
+        <input id="camHeightN" type="number" min="0.2" max="5.0" step="0.05">
+      </div>
+      <div style="margin-top:6px">
+        <label class="chk"><input id="showGrid" type="checkbox" checked>三分线/地平线</label>
+        <label class="chk"><input id="showLabels" type="checkbox" checked>角色标签</label>
+        <label class="chk"><input id="showAxis" type="checkbox" checked>180° 轴线</label>
+      </div>
+      <label class="lbl">下游生图配置（导出 manifest 用）</label>
+      <select id="imgProfile">
+        <option value="none">仅切片 camera_project（零 GPU）</option>
+        <option value="h3-image-int8">串联 h3-image-int8（6步原生）</option>
+        <option value="ph3-lora-int8">串联 ph3-lora-int8</option>
+      </select>
+    </div>
+
+    <div class="box">
+      <h2>
+        <span>机位列表 (CAM)</span>
+        <span class="row">
+          <button class="sm" onclick="addCamera()">＋ 新增</button>
+          <button class="sm" onclick="dupCamera()">复制</button>
+        </span>
+      </h2>
+      <div id="camList" class="list"></div>
+    </div>
+
+    <div class="box" id="camEditor">
+      <h2>
+        <span>当前机位参数</span>
+        <button class="sm danger" onclick="delCamera()">删除</button>
+      </h2>
+      <div class="grid2">
+        <div><label class="lbl">ID</label><input id="camId" type="text"></div>
+        <div><label class="lbl">名称</label><input id="camName" type="text"></div>
+      </div>
+      <div class="srow"><span>Yaw °</span><input id="yawR" type="range" min="-180" max="180" step="0.5"><input id="yawN" type="number" step="0.5"></div>
+      <div class="srow"><span>Pitch °</span><input id="pitchR" type="range" min="-89" max="89" step="0.5"><input id="pitchN" type="number" min="-89.5" max="89.5" step="0.5"></div>
+      <div class="srow"><span>Roll °</span><input id="rollR" type="range" min="-45" max="45" step="0.5"><input id="rollN" type="number" step="0.5"></div>
+      <div class="srow"><span>FOV °</span><input id="fovR" type="range" min="15" max="120" step="0.5"><input id="fovN" type="number" min="10" max="130" step="0.5"></div>
+      <div class="presets">
+        <button class="sm" onclick="setCamQuick({pitch:0,roll:0})">平视回正</button>
+        <button class="sm" onclick="flipReverse()">180° 反打</button>
+        <button class="sm" onclick="setCamQuick({pitch:16})">低角仰拍</button>
+        <button class="sm" onclick="setCamQuick({pitch:-18})">高角俯拍</button>
+        <button class="sm" onclick="setCamQuick({fov:74})">24mm 广角</button>
+        <button class="sm" onclick="setCamQuick({fov:46})">50mm 中景</button>
+        <button class="sm" onclick="setCamQuick({fov:27})">85mm 特写</button>
+      </div>
+      <label class="lbl">主产物 primary（下游 @ID 引用）</label>
+      <select id="camPrimary">
+        <option value="auto">auto（有人偶=composite，空镜=plate）</option>
+        <option value="composite">composite（场景 + 人偶）</option>
+        <option value="plate">plate（纯净空镜底图）</option>
+        <option value="pose">pose（黑底 OpenPose 骨骼）</option>
+      </select>
+      <label class="lbl">首帧重绘提示词（选填，@图片1 即本机位）</label>
+      <textarea id="camPrompt" placeholder="例：Keep exact classroom layout and character placement from @图片1; replace blue mannequin A with @图片2..."></textarea>
+      <label class="lbl">角色参考图路径（每行一个，相对 manifest）</label>
+      <textarea id="camRefs" style="min-height:42px" placeholder="chars/lead_a.png&#10;chars/lead_b.png"></textarea>
+    </div>
+  </aside>
+
+  <main class="stage" id="stageArea">
+    <div class="hud-top">
+      <div class="chip" id="hudCam">CAM01</div>
+      <div class="chip" id="hudDim">1152×2048</div>
+    </div>
+    <div class="frame-wrap" id="frameWrap">
+      <canvas id="bgCanvas"></canvas>
+      <canvas id="fgCanvas"></canvas>
+    </div>
+    <div class="hud-bottom">
+      <div class="chip">左键拖拽：摇/仰角 · Shift+拖拽：Roll 倾斜 · 滚轮：缩放 FOV · 可直接拖入 360° 全景图</div>
+      <div class="chip" id="hudBackend">WebGL</div>
+    </div>
+    <div class="dropzone">松开即可加载 360° 等距柱状全景图</div>
+  </main>
+
+  <aside class="right">
+    <div class="box">
+      <h2>
+        <span>2D 俯视站位图（拖拽角色）</span>
+        <span class="row">
+          <button class="sm" onclick="zoomMap(0.8)">＋</button>
+          <button class="sm" onclick="zoomMap(1.25)">－</button>
+        </span>
+      </h2>
+      <canvas id="floorMap" width="286" height="230"></canvas>
+      <div class="muted" style="margin-top:4px">圆心为相机 (0,0)，每圈 1 米；虚线为视锥；黄线为前两位可见角色 180° 轴线。</div>
+    </div>
+
+    <div class="box">
+      <h2>
+        <span>多人角色占位 (Actors)</span>
+        <span class="row">
+          <button class="sm" onclick="addActor()">＋ 角色</button>
+          <button class="sm" onclick="dupActor()">复制</button>
+        </span>
+      </h2>
+      <div id="actorList" class="list"></div>
+    </div>
+
+    <div class="box" id="actorEditor">
+      <h2>
+        <span>当前角色属性</span>
+        <span class="row">
+          <button class="sm" id="toggleVisBtn" onclick="toggleActorVis()">显示中</button>
+          <button class="sm danger" onclick="delActor()">删除</button>
+        </span>
+      </h2>
+      <div class="row" style="margin-bottom:4px">
+        <input id="actId" type="text" style="width:52px" title="短 ID (如 A/B/C)">
+        <input id="actName" type="text" placeholder="角色名">
+        <input id="actColor" type="color" title="人偶区分色">
+      </div>
+      <label class="lbl">动作预设（15 种短剧常用姿态）</label>
+      <select id="actPose"></select>
+      <div class="srow"><span>X 左右 m</span><input id="actXR" type="range" min="-8" max="8" step="0.05"><input id="actXN" type="number" step="0.05"></div>
+      <div class="srow"><span>Z 前后 m</span><input id="actZR" type="range" min="-8" max="8" step="0.05"><input id="actZN" type="number" step="0.05"></div>
+      <div class="srow"><span>Y 高度 m</span><input id="actYR" type="range" min="-1.5" max="2.5" step="0.05"><input id="actYN" type="number" step="0.05"></div>
+      <div class="srow"><span>朝向 °</span><input id="actYawR" type="range" min="-180" max="180" step="1"><input id="actYawN" type="number" step="1"></div>
+      <div class="srow"><span>身高 m</span><input id="actHR" type="range" min="1.2" max="2.15" step="0.01"><input id="actHN" type="number" min="0.3" max="3.0" step="0.01"></div>
+      <div class="srow"><span>转头 °</span><input id="actHYR" type="range" min="-70" max="70" step="1"><input id="actHYN" type="number" step="1"></div>
+      <div class="srow"><span>抬头 °</span><input id="actHPR" type="range" min="-40" max="40" step="1"><input id="actHPN" type="number" step="1"></div>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap">
+        <button class="sm" onclick="faceCamera()">朝向相机</button>
+        <button class="sm" onclick="lookAtCamera()">目光看镜头</button>
+        <select id="lookTarget" style="flex:1;min-width:100px" onchange="lookAtActor(this.value);this.value=''">
+          <option value="">目光看向角色…</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="sm" style="width:100%" onclick="aimCamAtActor()">相机对准该角色头部</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="toast"></div>
+
+<script>
+const BOOT = __STAGE_PAYLOAD__;
+const NEAR_Z = 0.05;
+const DEG = Math.PI / 180;
+const POSES = BOOT.poses;
+const POSE_LABELS = BOOT.poseLabels;
+const LIMBS = BOOT.limbs;
+const JOINT_COLORS = BOOT.jointColors;
+const PALETTE = BOOT.palette;
+const ASPECTS = BOOT.aspects;
+const SIZES = BOOT.sizes;
+
+let scene = JSON.parse(JSON.stringify(BOOT.scene));
+if (!scene.cameras || !scene.cameras.length) {
+  scene.cameras = [{id:'CAM01_wide', name:'主视角', yaw:0, pitch:0, roll:0, fov:60}];
+}
+if (!scene.actors) scene.actors = [];
+let selCam = 0;
+let selActor = scene.actors.length ? 0 : -1;
+let mapRadius = 5.5;
+let panoImg = null;
+let glState = null;
+
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const wrapDeg = d => { let r = ((Number(d) || 0) + 180) % 360; if (r < 0) r += 360; return r - 180; };
+const round32 = x => Math.max(32, Math.round(x / 32) * 32);
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function targetDims(aspectKey, sizeKey) {
+  const longSide = SIZES[sizeKey] || 1024;
+  const [a, b] = ASPECTS[aspectKey] || [9, 16];
+  const w = a >= b ? longSide : longSide * a / b;
+  const h = a >= b ? longSide * b / a : longSide;
+  return [round32(w), round32(h)];
+}
+
+function cameraBasis(yawDeg, pitchDeg, rollDeg) {
+  const yaw = yawDeg * DEG;
+  const pitch = clamp(pitchDeg, -89.5, 89.5) * DEG;
+  const roll = rollDeg * DEG;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  const fwd = [sy * cp, sp, cy * cp];
+  const r0 = [cy, 0, -sy];
+  const u0 = [-sy * sp, cp, -cy * sp];
+  const right = [r0[0]*cr - u0[0]*sr, r0[1]*cr - u0[1]*sr, r0[2]*cr - u0[2]*sr];
+  const up = [r0[0]*sr + u0[0]*cr, r0[1]*sr + u0[1]*cr, r0[2]*sr + u0[2]*cr];
+  return {fwd, right, up};
+}
+
+function halfExtents(w, h, fovDeg, axis) {
+  const aspect = w / h;
+  const t = Math.tan(clamp(fovDeg, 10, 130) * 0.5 * DEG);
+  return axis === 'horizontal' ? [t, t / aspect] : [t * aspect, t];
+}
+
+function toCam(pt, camPos, b) {
+  const rx = pt[0] - camPos[0], ry = pt[1] - camPos[1], rz = pt[2] - camPos[2];
+  return [
+    rx*b.right[0] + ry*b.right[1] + rz*b.right[2],
+    rx*b.up[0] + ry*b.up[1] + rz*b.up[2],
+    rx*b.fwd[0] + ry*b.fwd[1] + rz*b.fwd[2],
+  ];
+}
+
+function projectPoint(pt, camPos, b, hw, hh, w, h) {
+  const [cx, cy, cz] = toCam(pt, camPos, b);
+  if (cz <= 1e-6) return [0, 0, cz];
+  return [(cx / (cz * hw) + 1) * 0.5 * w, (1 - cy / (cz * hh)) * 0.5 * h, cz];
+}
+
+function projectSegment(p0, p1, camPos, b, hw, hh, w, h) {
+  let a = toCam(p0, camPos, b), c = toCam(p1, camPos, b);
+  if (a[2] < NEAR_Z && c[2] < NEAR_Z) return null;
+  if (a[2] < NEAR_Z) {
+    const t = (NEAR_Z - a[2]) / (c[2] - a[2]);
+    a = [a[0] + (c[0]-a[0])*t, a[1] + (c[1]-a[1])*t, NEAR_Z];
+  } else if (c[2] < NEAR_Z) {
+    const t = (NEAR_Z - c[2]) / (a[2] - c[2]);
+    c = [c[0] + (a[0]-c[0])*t, c[1] + (a[1]-c[1])*t, NEAR_Z];
+  }
+  return [
+    [(a[0]/(a[2]*hw)+1)*0.5*w, (1-a[1]/(a[2]*hh))*0.5*h],
+    [(c[0]/(c[2]*hw)+1)*0.5*w, (1-c[1]/(c[2]*hh))*0.5*h],
+    0.5 * (a[2] + c[2]),
+  ];
+}
+
+function hexToRgb(hex, fb='#38bdf8') {
+  let s = String(hex || fb).replace('#', '').trim();
+  if (s.length === 3) s = s.split('').map(c => c + c).join('');
+  if (s.length !== 6) s = fb.replace('#', '');
+  return [parseInt(s.slice(0,2),16)||56, parseInt(s.slice(2,4),16)||189, parseInt(s.slice(4,6),16)||248];
+}
+
+function actorWorldJoints(actor) {
+  const base = POSES[actor.pose] || POSES.stand;
+  const local = {};
+  for (const k of Object.keys(base)) local[k] = base[k].slice();
+  if (actor.joints) {
+    for (const [k, v] of Object.entries(actor.joints)) {
+      if (local[k] && Array.isArray(v) && v.length === 3) local[k] = v.map(Number);
+    }
+  }
+  const hy = (Number(actor.head_yaw) || 0) * DEG;
+  const hp = (Number(actor.head_pitch) || 0) * DEG;
+  if (hy || hp) {
+    const [nx, ny, nz] = local.neck;
+    const chy = Math.cos(hy), shy = Math.sin(hy), chp = Math.cos(hp), shp = Math.sin(hp);
+    for (const hk of ['nose','r_eye','l_eye','r_ear','l_ear']) {
+      const jx = local[hk][0]-nx, jy = local[hk][1]-ny, jz = local[hk][2]-nz;
+      const py = jy*chp + jz*shp, pz = -jy*shp + jz*chp;
+      local[hk] = [nx + jx*chy + pz*shy, ny + py, nz - jx*shy + pz*chy];
+    }
+  }
+  const ax = Number(actor.x)||0, ay = Number(actor.y)||0, az = Number(actor.z)||0;
+  const h = Number(actor.height)||1.72;
+  const yaw = (Number(actor.yaw)||0) * DEG;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const world = {};
+  for (const [k, [lx, ly, lz]] of Object.entries(local)) {
+    const sx = lx*h, syM = ly*h, sz = lz*h;
+    world[k] = [ax + sx*cy + sz*sy, ay + syM, az - sx*sy + sz*cy];
+  }
+  return world;
+}
+
+function initWebGL(canvas) {
+  const opts = {preserveDrawingBuffer:true, antialias:true};
+  let gl = canvas.getContext('webgl2', opts);
+  const isGL2 = !!gl;
+  if (!gl) gl = canvas.getContext('webgl', opts);
+  if (!gl) return null;
+  const vsSrc = `attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.0,1.0);}`;
+  const fsSrc = `
+    precision highp float;
+    uniform sampler2D uTex;
+    uniform vec2 uRes;
+    uniform vec2 uHalf;
+    uniform vec3 uFwd, uRight, uUp;
+    const float PI = 3.14159265358979323846;
+    void main() {
+      vec2 uv = gl_FragCoord.xy / uRes;
+      float nx = (uv.x * 2.0 - 1.0) * uHalf.x;
+      float ny = (uv.y * 2.0 - 1.0) * uHalf.y;
+      vec3 d = normalize(uFwd + nx * uRight + ny * uUp);
+      float lon = atan(d.x, d.z);
+      float lat = asin(clamp(d.y, -1.0, 1.0));
+      float eu = fract(lon / (2.0 * PI) + 0.5);
+      float ev = clamp(0.5 - lat / PI, 0.0, 1.0);
+      gl_FragColor = texture2D(uTex, vec2(eu, ev));
+    }`;
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return {
+    gl, isGL2, tex,
+    uRes: gl.getUniformLocation(prog, 'uRes'),
+    uHalf: gl.getUniformLocation(prog, 'uHalf'),
+    uFwd: gl.getUniformLocation(prog, 'uFwd'),
+    uRight: gl.getUniformLocation(prog, 'uRight'),
+    uUp: gl.getUniformLocation(prog, 'uUp'),
+  };
+}
+
+function uploadTexture(state, img) {
+  if (!state || !img) return;
+  const {gl, isGL2, tex} = state;
+  const isPow2 = n => (n & (n - 1)) === 0;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, (isGL2 || (isPow2(img.width) && isPow2(img.height))) ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+}
+
+function renderPanoToCanvas(canvas, state, w, h, cam) {
+  canvas.width = w;
+  canvas.height = h;
+  const b = cameraBasis(cam.yaw||0, cam.pitch||0, cam.roll||0);
+  const [hw, hh] = halfExtents(w, h, cam.fov||60, scene.fov_axis||'vertical');
+  if (state && panoImg) {
+    const {gl} = state;
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(state.uRes, w, h);
+    gl.uniform2f(state.uHalf, hw, hh);
+    gl.uniform3fv(state.uFwd, b.fwd);
+    gl.uniform3fv(state.uRight, b.right);
+    gl.uniform3fv(state.uUp, b.up);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    return;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#182230';
+  ctx.fillRect(0, 0, w, h);
+  if (!panoImg) return;
+  // 2D 软件回退（仅当浏览器禁用 WebGL 时）
+  const sw = panoImg.width, sh = panoImg.height;
+  const tmp = document.createElement('canvas');
+  tmp.width = sw; tmp.height = sh;
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(panoImg, 0, 0);
+  const sdata = tctx.getImageData(0, 0, sw, sh).data;
+  const out = ctx.createImageData(w, h);
+  const d = out.data;
+  for (let py = 0; py < h; py++) {
+    const ny = (1 - (py + 0.5) / h * 2) * hh;
+    const bx = b.fwd[0] + ny*b.up[0], by = b.fwd[1] + ny*b.up[1], bz = b.fwd[2] + ny*b.up[2];
+    for (let px = 0; px < w; px++) {
+      const nx = ((px + 0.5) / w * 2 - 1) * hw;
+      const dx = bx + nx*b.right[0], dy = by + nx*b.right[1], dz = bz + nx*b.right[2];
+      const inv = 1 / Math.hypot(dx, dy, dz);
+      const u = ((Math.atan2(dx*inv, dz*inv) / (2*Math.PI) + 0.5) % 1 + 1) % 1;
+      const v = clamp(0.5 - Math.asin(clamp(dy*inv, -1, 1)) / Math.PI, 0, 1);
+      const sx = Math.min(sw - 1, Math.floor(u * sw));
+      const sy = Math.min(sh - 1, Math.floor(v * sh));
+      const si = (sy * sw + sx) * 4, di = (py * w + px) * 4;
+      d[di] = sdata[si]; d[di+1] = sdata[si+1]; d[di+2] = sdata[si+2]; d[di+3] = 255;
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
+function drawCapsule(ctx, a, b, rad, style) {
+  ctx.strokeStyle = style;
+  ctx.lineWidth = Math.max(2, rad * 2);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+}
+
+function renderOverlayToCtx(ctx, w, h, cam, opts) {
+  const {style, showLabels, showGrid, opaqueBg, highlightSelected} = opts;
+  ctx.clearRect(0, 0, w, h);
+  if (opaqueBg) {
+    ctx.fillStyle = opaqueBg;
+    ctx.fillRect(0, 0, w, h);
+  }
+  const b = cameraBasis(cam.yaw||0, cam.pitch||0, cam.roll||0);
+  const [hw, hh] = halfExtents(w, h, cam.fov||60, scene.fov_axis||'vertical');
+  const camPos = [0, Number(scene.cam_height)||1.55, 0];
+  const focalPx = h / (2 * hh);
+
+  if (showGrid) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = Math.max(1, w / 900);
+    for (const k of [1, 2]) {
+      ctx.beginPath(); ctx.moveTo(w*k/3, 0); ctx.lineTo(w*k/3, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, h*k/3); ctx.lineTo(w, h*k/3); ctx.stroke();
+    }
+    const baseYaw = Math.atan2(b.fwd[0], b.fwd[2]);
+    ctx.strokeStyle = 'rgba(56,189,248,0.5)';
+    ctx.lineWidth = Math.max(1.5, w / 640);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 64; i++) {
+      const ang = baseYaw + (i/64 - 0.5) * Math.PI * 1.1;
+      const [sx, sy, cz] = projectPoint([Math.sin(ang)*10, 0, Math.cos(ang)*10], [0,0,0], b, hw, hh, w, h);
+      if (cz > NEAR_Z) {
+        if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+      } else started = false;
+    }
+    ctx.stroke();
+  }
+
+  const prepared = [];
+  scene.actors.forEach((actor, idx) => {
+    if (actor.visible === false) return;
+    const joints = actorWorldJoints(actor);
+    const depth = toCam(joints.neck, camPos, b)[2];
+    prepared.push({depth, idx, actor, joints});
+  });
+  prepared.sort((a, c) => c.depth - a.depth);
+
+  for (const {idx, actor, joints} of prepared) {
+    const [r, g, bl] = hexToRgb(actor.color, PALETTE[idx % PALETTE.length]);
+    const hM = Number(actor.height) || 1.72;
+    const isSel = highlightSelected && idx === selActor;
+
+    if (style === 'mannequin' || style === 'hybrid') {
+      // 地面接触阴影
+      const ring = [];
+      for (let k = 0; k < 16; k++) {
+        const ang = k * Math.PI * 2 / 16;
+        const p = [(Number(actor.x)||0) + Math.cos(ang)*0.24*hM/1.72, Number(actor.y)||0, (Number(actor.z)||0) + Math.sin(ang)*0.18*hM/1.72];
+        const [sx, sy, cz] = projectPoint(p, camPos, b, hw, hh, w, h);
+        if (cz > NEAR_Z) ring.push([sx, sy]);
+      }
+      if (ring.length >= 6) {
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ring.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath(); ctx.fill();
+      }
+      const alpha = style === 'mannequin' ? 0.62 : 0.42;
+      const limbCol = `rgba(${r},${g},${bl},${alpha})`;
+      const darkCol = `rgba(${Math.round(r*0.7)},${Math.round(g*0.7)},${Math.round(bl*0.7)},${Math.min(0.85, alpha+0.1)})`;
+
+      const tPts = ['l_shoulder','r_shoulder','r_hip','l_hip'].map(k => projectPoint(joints[k], camPos, b, hw, hh, w, h));
+      if (tPts.every(p => p[2] > NEAR_Z)) {
+        ctx.fillStyle = limbCol;
+        ctx.strokeStyle = isSel ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.72)';
+        ctx.lineWidth = isSel ? Math.max(2.5, w/350) : Math.max(1.2, w/650);
+        ctx.beginPath();
+        tPts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      const lDefs = [
+        ['r_hip','r_knee',0.044],['r_knee','r_ankle',0.032],
+        ['l_hip','l_knee',0.044],['l_knee','l_ankle',0.032],
+        ['r_shoulder','r_elbow',0.033],['r_elbow','r_wrist',0.025],
+        ['l_shoulder','l_elbow',0.033],['l_elbow','l_wrist',0.025],
+      ];
+      for (const [k0, k1, rr] of lDefs) {
+        const seg = projectSegment(joints[k0], joints[k1], camPos, b, hw, hh, w, h);
+        if (seg) drawCapsule(ctx, seg[0], seg[1], Math.max(2, rr*hM*focalPx/Math.max(seg[2],NEAR_Z)), k0.startsWith('l_') ? limbCol : darkCol);
+      }
+      const le = joints.l_ear, re = joints.r_ear;
+      const hc = [(le[0]+re[0])*0.5, (le[1]+re[1])*0.5, (le[2]+re[2])*0.5];
+      const nSeg = projectSegment(joints.neck, hc, camPos, b, hw, hh, w, h);
+      if (nSeg) drawCapsule(ctx, nSeg[0], nSeg[1], Math.max(2, 0.024*hM*focalPx/Math.max(nSeg[2],NEAR_Z)), darkCol);
+      const [hsx, hsy, hcz] = projectPoint(hc, camPos, b, hw, hh, w, h);
+      if (hcz > NEAR_Z) {
+        const hrx = Math.max(4, 0.062*hM*focalPx/hcz), hry = hrx*1.18;
+        ctx.fillStyle = `rgba(${r},${g},${bl},${Math.min(0.9, alpha+0.18)})`;
+        ctx.strokeStyle = isSel ? '#fff' : 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = Math.max(1.5, hrx * 0.12);
+        ctx.beginPath(); ctx.ellipse(hsx, hsy, hrx, hry, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        const ns = joints.nose;
+        const eyeEnd = [hc[0]+(ns[0]-hc[0])*3.0, hc[1]+(ns[1]-hc[1])*2.2, hc[2]+(ns[2]-hc[2])*3.0];
+        const gaze = projectSegment(hc, eyeEnd, camPos, b, hw, hh, w, h);
+        if (gaze) drawCapsule(ctx, gaze[0], gaze[1], Math.max(1.2, hrx*0.09), 'rgba(255,255,255,0.92)');
+      }
+    }
+
+    if (style === 'openpose' || style === 'hybrid') {
+      const a = style === 'openpose' ? 1.0 : 0.9;
+      for (const [k0, k1, col] of LIMBS) {
+        const seg = projectSegment(joints[k0], joints[k1], camPos, b, hw, hh, w, h);
+        if (!seg) continue;
+        let lw = Math.max(2, 0.014*hM*focalPx/Math.max(seg[2], NEAR_Z));
+        if (k0 === 'nose' || k0 === 'r_eye' || k0 === 'l_eye') lw = Math.max(1.4, lw*0.65);
+        drawCapsule(ctx, seg[0], seg[1], lw, `rgba(${col[0]},${col[1]},${col[2]},${a})`);
+      }
+      for (const [jk, col] of Object.entries(JOINT_COLORS)) {
+        const [sx, sy, cz] = projectPoint(joints[jk], camPos, b, hw, hh, w, h);
+        if (cz <= NEAR_Z) continue;
+        let jr = Math.max(2, 0.016*hM*focalPx/cz);
+        if (jk.endsWith('eye') || jk.endsWith('ear')) jr = Math.max(1.4, jr*0.72);
+        ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`;
+        ctx.beginPath(); ctx.arc(sx, sy, jr, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    if (showLabels && style !== 'openpose') {
+      const topPt = [joints.neck[0], Math.max(joints.l_eye[1], joints.r_eye[1], joints.neck[1]+0.12*hM)+0.09*hM, joints.neck[2]];
+      const [lx, ly, lcz] = projectPoint(topPt, camPos, b, hw, hh, w, h);
+      if (lcz > NEAR_Z && lx >= -80 && lx <= w+80 && ly >= -40 && ly <= h+40) {
+        const tag = actor.name && actor.name !== actor.id ? `${actor.id} · ${actor.name}` : String(actor.id || `P${idx+1}`);
+        const fs = Math.max(12, Math.round(Math.min(w, h) * 0.022));
+        ctx.font = `600 ${fs}px system-ui, "PingFang SC", sans-serif`;
+        const tw = ctx.measureText(tag).width + 14;
+        const th = fs + 8;
+        const bx = clamp(lx - tw/2, 4, w - tw - 4);
+        const by = clamp(ly - th, 4, h - th - 4);
+        ctx.fillStyle = 'rgba(12,18,28,0.82)';
+        ctx.strokeStyle = `rgb(${r},${g},${bl})`;
+        ctx.lineWidth = Math.max(1.5, fs / 8);
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, th, 5);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f1f5f9';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, bx + 7, by + th/2 + 0.5);
+      }
+    }
+  }
+}
+
+function drawFloorMap() {
+  const c = $('floorMap');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const cx = w / 2, cy = h / 2;
+  const scale = (Math.min(w, h) * 0.45) / mapRadius;
+  const toScreen = (x, z) => [cx + x * scale, cy - z * scale];
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0c131d';
+  ctx.fillRect(0, 0, w, h);
+
+  // 距离环
+  ctx.font = '10px system-ui';
+  for (let r = 1; r <= Math.ceil(mapRadius); r++) {
+    ctx.strokeStyle = r % 2 === 0 ? 'rgba(144,164,190,0.22)' : 'rgba(144,164,190,0.11)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r * scale, 0, Math.PI*2); ctx.stroke();
+    if (r <= mapRadius) {
+      ctx.fillStyle = 'rgba(144,164,190,0.55)';
+      ctx.fillText(r + 'm', cx + 3, cy - r * scale + 10);
+    }
+  }
+  // 十字坐标轴
+  ctx.strokeStyle = 'rgba(144,164,190,0.18)';
+  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+  ctx.fillStyle = 'rgba(144,164,190,0.55)';
+  ctx.fillText('+Z(0°)', cx + 4, 12);
+  ctx.fillText('+X(+90°)', w - 46, cy - 4);
+
+  // 相机视锥
+  const cam = scene.cameras[selCam];
+  if (cam) {
+    const [tw, th] = targetDims(scene.aspect, scene.size);
+    const [hw] = halfExtents(tw, th, cam.fov||60, scene.fov_axis||'vertical');
+    const hfovHalf = Math.atan(hw);
+    const yaw = (Number(cam.yaw)||0) * DEG;
+    const len = mapRadius * 1.15 * scale;
+    const a1 = yaw - hfovHalf, a2 = yaw + hfovHalf;
+    ctx.fillStyle = 'rgba(56,189,248,0.12)';
+    ctx.strokeStyle = 'rgba(56,189,248,0.65)';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.sin(a1)*len, cy - Math.cos(a1)*len);
+    ctx.lineTo(cx + Math.sin(a2)*len, cy - Math.cos(a2)*len);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    // 中心光轴
+    ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(yaw)*len*0.85, cy - Math.cos(yaw)*len*0.85); ctx.stroke();
+  }
+
+  // 180° 轴线（前两位可见角色）
+  if ($('showAxis').checked) {
+    const vis = scene.actors.filter(a => a.visible !== false);
+    if (vis.length >= 2) {
+      const a = vis[0], b = vis[1];
+      const dx = (b.x||0) - (a.x||0), dz = (b.z||0) - (a.z||0);
+      const d = Math.hypot(dx, dz);
+      if (d > 0.05) {
+        const ux = dx / d * mapRadius * 1.6, uz = dz / d * mapRadius * 1.6;
+        const p1 = toScreen((a.x||0)-ux, (a.z||0)-uz);
+        const p2 = toScreen((b.x||0)+ux, (b.z||0)+uz);
+        ctx.strokeStyle = 'rgba(250,204,21,0.55)';
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // 相机原点标记
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  // 角色点与朝向箭头
+  scene.actors.forEach((a, idx) => {
+    const [sx, sy] = toScreen(Number(a.x)||0, Number(a.z)||0);
+    const col = a.color || PALETTE[idx % PALETTE.length];
+    const hidden = a.visible === false;
+    const yaw = (Number(a.yaw)||0) * DEG;
+    ctx.globalAlpha = hidden ? 0.3 : 1.0;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.sin(yaw)*18, sy - Math.cos(yaw)*18); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(sx, sy, idx === selActor ? 8 : 6.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = idx === selActor ? '#fff' : 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = idx === selActor ? 2 : 1;
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 10px system-ui';
+    ctx.fillText(String(a.id || idx+1), sx + 9, sy + 3);
+    ctx.globalAlpha = 1.0;
+  });
+}
+
+function layoutAndRender() {
+  const area = $('stageArea');
+  const wrap = $('frameWrap');
+  const [tw, th] = targetDims(scene.aspect, scene.size);
+  const availW = Math.max(120, area.clientWidth - 40);
+  const availH = Math.max(120, area.clientHeight - 76);
+  const scale = Math.min(availW / tw, availH / th);
+  const vw = Math.max(64, Math.round(tw * scale));
+  const vh = Math.max(64, Math.round(th * scale));
+  wrap.style.width = vw + 'px';
+  wrap.style.height = vh + 'px';
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rw = Math.round(vw * dpr), rh = Math.round(vh * dpr);
+  const cam = scene.cameras[selCam] || scene.cameras[0];
+
+  renderPanoToCanvas($('bgCanvas'), glState, rw, rh, cam);
+  const fg = $('fgCanvas');
+  fg.width = rw; fg.height = rh;
+  const fctx = fg.getContext('2d');
+  renderOverlayToCtx(fctx, rw, rh, cam, {
+    style: scene.skeleton_style || 'mannequin',
+    showLabels: $('showLabels').checked,
+    showGrid: $('showGrid').checked,
+    opaqueBg: null,
+    highlightSelected: true,
+  });
+
+  const [hw, hh] = halfExtents(tw, th, cam.fov||60, scene.fov_axis||'vertical');
+  const sensorDiag = 43.266; // 35mm 全画幅对角线
+  const eqMm = Math.round(sensorDiag / (2 * Math.hypot(hw, hh)));
+  $('hudCam').textContent = `${cam.id} · yaw ${(cam.yaw||0).toFixed(1)}° · pitch ${(cam.pitch||0).toFixed(1)}° · roll ${(cam.roll||0).toFixed(1)}° · FOV ${(cam.fov||60).toFixed(1)}° (≈${eqMm}mm)`;
+  $('hudDim').textContent = `${scene.aspect} · ${scene.size} (${tw}×${th})`;
+  drawFloorMap();
+}
+
+function makeProceduralPano() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const h = 256;
+  ctx.fillStyle = '#202c3e'; ctx.fillRect(0, 0, 1024, h);
+  ctx.fillStyle = '#282624'; ctx.fillRect(0, h, 1024, h);
+  for (let d = -180; d <= 180; d += 15) {
+    const x = ((d + 180) / 360) * 1024;
+    ctx.strokeStyle = d % 45 === 0 ? '#6082aa' : '#344458';
+    ctx.lineWidth = d % 45 === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+  }
+  for (let d = -75; d <= 75; d += 15) {
+    const y = (0.5 - d / 180) * 512;
+    ctx.strokeStyle = d === 0 ? '#38bdf8' : (d % 45 === 0 ? '#6082aa' : '#344458');
+    ctx.lineWidth = (d === 0 || d % 45 === 0) ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+  }
+  ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const [d, lbl, col] of [[0,'FRONT +Z (0°)', '#38bdf8'],[90,'RIGHT +X (+90°)', '#4ade80'],[-90,'LEFT -X (-90°)', '#facc15'],[180,'BACK -Z (180°)', '#fb7185']]) {
+    const x = (((d + 180) % 360) / 360) * 1024;
+    for (const off of [0, -1024, 1024]) {
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.strokeRect(x + off - 72, h - 36, 144, 72);
+      ctx.fillStyle = col; ctx.fillText(lbl, x + off, h);
+    }
+  }
+  const im = new Image();
+  im.onload = () => { panoImg = im; uploadTexture(glState, im); layoutAndRender(); };
+  im.src = c.toDataURL('image/png');
+}
+
+function loadPanoUrl(url, label) {
+  const im = new Image();
+  im.onload = () => {
+    panoImg = im;
+    uploadTexture(glState, im);
+    $('panoName').textContent = label ? `${label} (${im.width}×${im.height})` : `${im.width}×${im.height}`;
+    layoutAndRender();
+  };
+  im.onerror = () => { toast('全景图加载失败，已使用校准网格'); makeProceduralPano(); };
+  im.src = url;
+}
+
+function loadPanoFile(file) {
+  if (!file) return;
+  scene.panorama = file.name;
+  const reader = new FileReader();
+  reader.onload = () => { loadPanoUrl(reader.result, file.name); toast('已加载全景图：' + file.name); };
+  reader.readAsDataURL(file);
+}
+
+function syncUI() {
+  $('sceneTitle').value = scene.title || '';
+  $('sceneAspect').value = scene.aspect || '9:16';
+  $('sceneSize').value = scene.size || '2K';
+  $('fovAxis').value = scene.fov_axis || 'vertical';
+  $('skelStyle').value = scene.skeleton_style || 'mannequin';
+  $('camHeightR').value = $('camHeightN').value = Number(scene.cam_height || 1.55).toFixed(2);
+  $('showLabels').checked = scene.show_labels !== false;
+  $('imgProfile').value = scene.image_profile || 'none';
+
+  // Camera list
+  $('camList').innerHTML = scene.cameras.map((c, i) => `
+    <div class="item ${i===selCam?'selected':''}" onclick="selectCam(${i})">
+      <div><strong>${esc(c.id)}</strong> <span class="muted">${esc(c.name||'')}</span></div>
+      <div class="item-meta">${Math.round(c.yaw||0)}°/${Math.round(c.fov||60)}°</div>
+    </div>`).join('');
+
+  const cam = scene.cameras[selCam];
+  if (cam) {
+    $('camId').value = cam.id || '';
+    $('camName').value = cam.name || '';
+    $('yawR').value = $('yawN').value = (Number(cam.yaw)||0).toFixed(1);
+    $('pitchR').value = $('pitchN').value = (Number(cam.pitch)||0).toFixed(1);
+    $('rollR').value = $('rollN').value = (Number(cam.roll)||0).toFixed(1);
+    $('fovR').value = $('fovN').value = (Number(cam.fov)||60).toFixed(1);
+    $('camPrimary').value = cam.primary || 'auto';
+    $('camPrompt').value = cam.prompt || '';
+    $('camRefs').value = (cam.character_refs || []).join('\n');
+  }
+
+  // Actor list
+  $('actorList').innerHTML = scene.actors.length ? scene.actors.map((a, i) => `
+    <div class="item ${i===selActor?'selected':''}" onclick="selectActor(${i})" style="opacity:${a.visible===false?0.45:1}">
+      <div class="row"><span class="dot" style="background:${esc(a.color||PALETTE[i%PALETTE.length])}"></span><strong>${esc(a.id||i+1)}</strong><span>${esc(a.name||'')}</span></div>
+      <div class="item-meta">${esc(POSE_LABELS[a.pose]||a.pose||'stand')}</div>
+    </div>`).join('') : '<div class="muted">暂无角色（点击右上角「＋ 角色」添加）</div>';
+
+  const act = scene.actors[selActor];
+  $('actorEditor').style.display = act ? '' : 'none';
+  if (act) {
+    $('actId').value = act.id || '';
+    $('actName').value = act.name || '';
+    $('actColor').value = act.color || PALETTE[selActor % PALETTE.length];
+    $('actPose').value = act.pose || 'stand';
+    $('actXR').value = $('actXN').value = (Number(act.x)||0).toFixed(2);
+    $('actZR').value = $('actZN').value = (Number(act.z)||0).toFixed(2);
+    $('actYR').value = $('actYN').value = (Number(act.y)||0).toFixed(2);
+    $('actYawR').value = $('actYawN').value = Math.round(Number(act.yaw)||0);
+    $('actHR').value = $('actHN').value = (Number(act.height)||1.72).toFixed(2);
+    $('actHYR').value = $('actHYN').value = Math.round(Number(act.head_yaw)||0);
+    $('actHPR').value = $('actHPN').value = Math.round(Number(act.head_pitch)||0);
+    $('toggleVisBtn').textContent = act.visible === false ? '已隐藏' : '显示中';
+    $('lookTarget').innerHTML = '<option value="">目光看向角色…</option>' + scene.actors
+      .map((o, j) => j === selActor ? '' : `<option value="${j}">${esc(o.id)} · ${esc(o.name||'')}</option>`).join('');
+  }
+  layoutAndRender();
+}
+
+const esc = v => String(v??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function selectCam(i) { selCam = i; syncUI(); }
+function selectActor(i) { selActor = i; syncUI(); }
+
+function addCamera() {
+  let n = scene.cameras.length + 1;
+  while (scene.cameras.some(c => c.id === `CAM${String(n).padStart(2,'0')}`)) n++;
+  const cur = scene.cameras[selCam] || {yaw:0, pitch:0, roll:0, fov:60};
+  scene.cameras.push({id:`CAM${String(n).padStart(2,'0')}`, name:`机位 ${n}`, yaw:wrapDeg((cur.yaw||0)+35), pitch:cur.pitch||0, roll:0, fov:cur.fov||55});
+  selCam = scene.cameras.length - 1;
+  syncUI();
+}
+function dupCamera() {
+  const cur = scene.cameras[selCam];
+  if (!cur) return;
+  const copy = JSON.parse(JSON.stringify(cur));
+  copy.id = cur.id + '_copy';
+  copy.name = (cur.name || '') + ' 副本';
+  scene.cameras.splice(selCam + 1, 0, copy);
+  selCam += 1;
+  syncUI();
+}
+function delCamera() {
+  if (scene.cameras.length <= 1) return toast('至少保留一个机位');
+  scene.cameras.splice(selCam, 1);
+  selCam = Math.min(selCam, scene.cameras.length - 1);
+  syncUI();
+}
+function setCamQuick(patch) { Object.assign(scene.cameras[selCam], patch); syncUI(); }
+function flipReverse() {
+  const c = scene.cameras[selCam];
+  c.yaw = wrapDeg((Number(c.yaw)||0) + 180);
+  syncUI();
+}
+
+function addActor() {
+  const n = scene.actors.length;
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let id = letters[n] || `P${n+1}`;
+  let k = 1;
+  while (scene.actors.some(a => a.id === id)) id = `P${n + (++k)}`;
+  const cam = scene.cameras[selCam] || {yaw:0};
+  const yaw = (Number(cam.yaw)||0) * DEG;
+  const dist = 2.6;
+  scene.actors.push({
+    id, name:`角色${id}`, color:PALETTE[n % PALETTE.length],
+    x: Number((Math.sin(yaw)*dist).toFixed(2)), y:0, z: Number((Math.cos(yaw)*dist).toFixed(2)),
+    yaw: Math.round(wrapDeg((cam.yaw||0) + 180)), height:1.72, pose:'stand', head_yaw:0, head_pitch:0, visible:true,
+  });
+  selActor = scene.actors.length - 1;
+  syncUI();
+}
+function dupActor() {
+  const a = scene.actors[selActor];
+  if (!a) return;
+  const c = JSON.parse(JSON.stringify(a));
+  c.id = a.id + '2'; c.name = (a.name||'') + '2';
+  c.x = Number(((c.x||0) + 0.6).toFixed(2));
+  c.color = PALETTE[scene.actors.length % PALETTE.length];
+  scene.actors.push(c);
+  selActor = scene.actors.length - 1;
+  syncUI();
+}
+function delActor() {
+  if (selActor < 0) return;
+  scene.actors.splice(selActor, 1);
+  selActor = scene.actors.length ? Math.min(selActor, scene.actors.length - 1) : -1;
+  syncUI();
+}
+function toggleActorVis() {
+  const a = scene.actors[selActor];
+  if (!a) return;
+  a.visible = a.visible === false ? true : false;
+  syncUI();
+}
+function faceCamera() {
+  const a = scene.actors[selActor];
+  if (!a) return;
+  a.yaw = Math.round(wrapDeg(Math.atan2(-(a.x||0), -(a.z||0)) / DEG));
+  a.head_yaw = 0;
+  syncUI();
+}
+function lookAtPoint(a, tx, ty, tz) {
+  const h = Number(a.height)||1.72;
+  const headY = (Number(a.y)||0) + h * (String(a.pose||'').startsWith('sit') ? 0.72 : 0.91);
+  const dx = tx - (a.x||0), dy = ty - headY, dz = tz - (a.z||0);
+  const worldYaw = Math.atan2(dx, dz) / DEG;
+  const relYaw = wrapDeg(worldYaw - (Number(a.yaw)||0));
+  a.head_yaw = Math.round(clamp(relYaw, -70, 70));
+  a.head_pitch = Math.round(clamp(Math.atan2(dy, Math.hypot(dx, dz)) / DEG, -40, 40));
+  syncUI();
+}
+function lookAtCamera() {
+  const a = scene.actors[selActor];
+  if (a) lookAtPoint(a, 0, Number(scene.cam_height)||1.55, 0);
+}
+function lookAtActor(idxStr) {
+  if (idxStr === '') return;
+  const a = scene.actors[selActor], t = scene.actors[Number(idxStr)];
+  if (!a || !t) return;
+  const th = Number(t.height)||1.72;
+  const ty = (Number(t.y)||0) + th * (String(t.pose||'').startsWith('sit') ? 0.72 : 0.91);
+  lookAtPoint(a, Number(t.x)||0, ty, Number(t.z)||0);
+}
+function aimCamAtActor() {
+  const a = scene.actors[selActor], c = scene.cameras[selCam];
+  if (!a || !c) return;
+  const h = Number(a.height)||1.72;
+  const hy = (Number(a.y)||0) + h * (String(a.pose||'').startsWith('sit') ? 0.68 : 0.85);
+  const dx = Number(a.x)||0, dy = hy - (Number(scene.cam_height)||1.55), dz = Number(a.z)||0;
+  c.yaw = Number(wrapDeg(Math.atan2(dx, dz) / DEG).toFixed(1));
+  c.pitch = Number(clamp(Math.atan2(dy, Math.hypot(dx, dz)) / DEG, -89, 89).toFixed(1));
+  syncUI();
+}
+function zoomMap(factor) { mapRadius = clamp(mapRadius * factor, 2.0, 14.0); drawFloorMap(); }
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadPng(role) {
+  const cam = scene.cameras[selCam];
+  const [w, h] = targetDims(scene.aspect, scene.size);
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  const ctx = out.getContext('2d');
+  if (role === 'plate' || role === 'composite') {
+    const bg = document.createElement('canvas');
+    const st = initWebGL(bg);
+    if (st && panoImg) uploadTexture(st, panoImg);
+    renderPanoToCanvas(bg, st, w, h, cam);
+    ctx.drawImage(bg, 0, 0);
+    if (st) st.gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  if (role === 'pose') {
+    renderOverlayToCtx(ctx, w, h, cam, {style:'openpose', showLabels:false, showGrid:false, opaqueBg:'#000', highlightSelected:false});
+  } else if (role === 'composite') {
+    const ov = document.createElement('canvas');
+    ov.width = w; ov.height = h;
+    renderOverlayToCtx(ov.getContext('2d'), w, h, cam, {
+      style: scene.skeleton_style || 'mannequin',
+      showLabels: $('showLabels').checked,
+      showGrid: false,
+      opaqueBg: null,
+      highlightSelected: false,
+    });
+    ctx.drawImage(ov, 0, 0);
+  }
+  out.toBlob(blob => {
+    if (!blob) return toast('PNG 导出失败');
+    downloadBlob(blob, `${cam.id}_${role}.png`);
+    toast(`已导出 ${cam.id}_${role}.png (${w}×${h})`);
+  }, 'image/png');
+}
+
+function exportSceneJson() {
+  downloadBlob(new Blob([JSON.stringify(scene, null, 2) + '\n'], {type:'application/json'}), 'scene.json');
+  toast('已导出 scene.json');
+}
+
+function exportManifestJson() {
+  const pano = scene.panorama || 'panorama_360.jpg';
+  const imgProf = scene.image_profile || 'none';
+  const visActors = scene.actors.filter(a => a.visible !== false);
+  const jobs = [];
+  for (const cam of scene.cameras) {
+    const prim = cam.primary && cam.primary !== 'auto' ? cam.primary : (visActors.length ? 'composite' : 'plate');
+    const j = {
+      id: cam.id,
+      type: 'camera_project',
+      panorama: pano,
+      yaw: Number(cam.yaw)||0,
+      pitch: Number(cam.pitch)||0,
+      roll: Number(cam.roll)||0,
+      fov: Number(cam.fov)||60,
+      fov_axis: scene.fov_axis || 'vertical',
+      cam_height: Number(scene.cam_height)||1.55,
+      aspect: scene.aspect || '9:16',
+      size: scene.size || '2K',
+      skeleton_style: scene.skeleton_style || 'mannequin',
+      primary: prim,
+      show_labels: scene.show_labels !== false,
+      show_grid: false,
+      actors: visActors.map(a => ({...a})),
+    };
+    if (cam.name) j.metadata = {name: cam.name};
+    jobs.push(j);
+    const prompt = String(cam.prompt || '').trim();
+    if (prompt && imgProf !== 'none') {
+      const refs = [`@${cam.id}`].concat((cam.character_refs || []).filter(Boolean));
+      const ij = {id:`${cam.id}_frame`, type:'image', profile:imgProf, aspect:j.aspect, size:j.size, inputs:refs, prompt};
+      if (imgProf.startsWith('h3-image')) ij.steps = 6;
+      jobs.push(ij);
+    }
+  }
+  const manifest = {schema_version:3, title:scene.title || '360° 场景机位', jobs};
+  downloadBlob(new Blob([JSON.stringify(manifest, null, 2) + '\n'], {type:'application/json'}), 'manifest.json');
+  toast(`已导出 manifest.json（${jobs.length} 个作业）`);
+}
+
+function bindPair(rId, nId, setter) {
+  const onVal = v => { const n = Number(v); if (Number.isFinite(n)) { setter(n); $(rId).value = n; $(nId).value = n; layoutAndRender(); } };
+  $(rId).oninput = e => onVal(e.target.value);
+  $(nId).onchange = e => onVal(e.target.value);
+}
+
+function bindEvents() {
+  Object.keys(ASPECTS).forEach(k => $('sceneAspect').insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+  Object.keys(SIZES).forEach(k => $('sceneSize').insertAdjacentHTML('beforeend', `<option value="${k}">${k} (${SIZES[k]}px)</option>`));
+  Object.keys(POSES).forEach(k => $('actPose').insertAdjacentHTML('beforeend', `<option value="${k}">${POSE_LABELS[k]||k} (${k})</option>`));
+
+  $('sceneTitle').oninput = e => scene.title = e.target.value;
+  $('sceneAspect').onchange = e => { scene.aspect = e.target.value; layoutAndRender(); };
+  $('sceneSize').onchange = e => { scene.size = e.target.value; layoutAndRender(); };
+  $('fovAxis').onchange = e => { scene.fov_axis = e.target.value; layoutAndRender(); };
+  $('skelStyle').onchange = e => { scene.skeleton_style = e.target.value; layoutAndRender(); };
+  $('showGrid').onchange = () => layoutAndRender();
+  $('showLabels').onchange = e => { scene.show_labels = e.target.checked; layoutAndRender(); };
+  $('showAxis').onchange = () => drawFloorMap();
+  $('imgProfile').onchange = e => scene.image_profile = e.target.value;
+  bindPair('camHeightR','camHeightN', v => scene.cam_height = clamp(v, 0.2, 5.0));
+
+  $('camId').onchange = e => { scene.cameras[selCam].id = e.target.value.replace(/[^A-Za-z0-9_-]/g,'') || 'CAM01'; syncUI(); };
+  $('camName').oninput = e => { scene.cameras[selCam].name = e.target.value; syncUI(); };
+  bindPair('yawR','yawN', v => scene.cameras[selCam].yaw = wrapDeg(v));
+  bindPair('pitchR','pitchN', v => scene.cameras[selCam].pitch = clamp(v, -89.5, 89.5));
+  bindPair('rollR','rollN', v => scene.cameras[selCam].roll = clamp(v, -180, 180));
+  bindPair('fovR','fovN', v => scene.cameras[selCam].fov = clamp(v, 10, 130));
+  $('camPrimary').onchange = e => scene.cameras[selCam].primary = e.target.value;
+  $('camPrompt').oninput = e => scene.cameras[selCam].prompt = e.target.value;
+  $('camRefs').oninput = e => scene.cameras[selCam].character_refs = e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  $('actId').onchange = e => { if (selActor>=0) { scene.actors[selActor].id = e.target.value.trim()||'A'; syncUI(); } };
+  $('actName').oninput = e => { if (selActor>=0) { scene.actors[selActor].name = e.target.value; syncUI(); } };
+  $('actColor').oninput = e => { if (selActor>=0) { scene.actors[selActor].color = e.target.value; syncUI(); } };
+  $('actPose').onchange = e => { if (selActor>=0) { scene.actors[selActor].pose = e.target.value; syncUI(); } };
+  bindPair('actXR','actXN', v => { if (selActor>=0) scene.actors[selActor].x = v; });
+  bindPair('actZR','actZN', v => { if (selActor>=0) scene.actors[selActor].z = v; });
+  bindPair('actYR','actYN', v => { if (selActor>=0) scene.actors[selActor].y = v; });
+  bindPair('actYawR','actYawN', v => { if (selActor>=0) scene.actors[selActor].yaw = wrapDeg(v); });
+  bindPair('actHR','actHN', v => { if (selActor>=0) scene.actors[selActor].height = clamp(v, 0.3, 3.0); });
+  bindPair('actHYR','actHYN', v => { if (selActor>=0) scene.actors[selActor].head_yaw = clamp(v, -90, 90); });
+  bindPair('actHPR','actHPN', v => { if (selActor>=0) scene.actors[selActor].head_pitch = clamp(v, -60, 60); });
+
+  $('panoFile').onchange = e => loadPanoFile(e.target.files[0]);
+  $('sceneFile').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      if (!Array.isArray(obj.cameras) || !obj.cameras.length) throw new Error('scene.json 缺少 cameras 数组');
+      scene = obj;
+      if (!scene.actors) scene.actors = [];
+      selCam = 0; selActor = scene.actors.length ? 0 : -1;
+      syncUI();
+      toast('已导入 ' + f.name);
+    } catch (err) { toast('导入失败：' + err.message); }
+  };
+
+  // 视口拖拽摇/仰/滚 + 滚轮缩放
+  const wrap = $('frameWrap');
+  let drag = null;
+  wrap.addEventListener('pointerdown', e => {
+    const cam = scene.cameras[selCam];
+    drag = {x:e.clientX, y:e.clientY, yaw:cam.yaw||0, pitch:cam.pitch||0, roll:cam.roll||0, shift:e.shiftKey};
+    wrap.classList.add('dragging');
+    wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const cam = scene.cameras[selCam];
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const sens = (cam.fov || 60) / Math.max(200, wrap.clientHeight);
+    if (drag.shift || e.shiftKey) {
+      cam.roll = clamp(Number((drag.roll + dx * 0.25).toFixed(1)), -180, 180);
+    } else {
+      cam.yaw = Number(wrapDeg(drag.yaw - dx * sens).toFixed(1));
+      cam.pitch = Number(clamp(drag.pitch + dy * sens, -89.5, 89.5).toFixed(1));
+    }
+    $('yawR').value = $('yawN').value = cam.yaw.toFixed(1);
+    $('pitchR').value = $('pitchN').value = cam.pitch.toFixed(1);
+    $('rollR').value = $('rollN').value = (cam.roll||0).toFixed(1);
+    layoutAndRender();
+  });
+  wrap.addEventListener('pointerup', () => { drag = null; wrap.classList.remove('dragging'); });
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    const cam = scene.cameras[selCam];
+    cam.fov = Number(clamp((cam.fov || 60) + Math.sign(e.deltaY) * 2.0, 10, 130).toFixed(1));
+    $('fovR').value = $('fovN').value = cam.fov.toFixed(1);
+    layoutAndRender();
+  }, {passive:false});
+
+  // 拖放全景图
+  const stage = $('stageArea');
+  stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('drop-active'); });
+  stage.addEventListener('dragleave', () => stage.classList.remove('drop-active'));
+  stage.addEventListener('drop', e => {
+    e.preventDefault(); stage.classList.remove('drop-active');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) loadPanoFile(f);
+  });
+
+  // 2D 俯视站位图拖拽角色
+  const fm = $('floorMap');
+  let mapDrag = -1;
+  const mapCoords = e => {
+    const rect = fm.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (fm.width / rect.width);
+    const py = (e.clientY - rect.top) * (fm.height / rect.height);
+    const scale = (Math.min(fm.width, fm.height) * 0.45) / mapRadius;
+    return [px, py, (px - fm.width/2) / scale, (fm.height/2 - py) / scale, scale];
+  };
+  fm.addEventListener('pointerdown', e => {
+    const [px, py, , , scale] = mapCoords(e);
+    let best = -1, bestD = 16;
+    scene.actors.forEach((a, idx) => {
+      const sx = fm.width/2 + (a.x||0)*scale, sy = fm.height/2 - (a.z||0)*scale;
+      const d = Math.hypot(px - sx, py - sy);
+      if (d < bestD) { bestD = d; best = idx; }
+    });
+    if (best >= 0) {
+      mapDrag = best; selActor = best;
+      fm.setPointerCapture(e.pointerId);
+      syncUI();
+    }
+  });
+  fm.addEventListener('pointermove', e => {
+    if (mapDrag < 0) return;
+    const [, , wx, wz] = mapCoords(e);
+    const a = scene.actors[mapDrag];
+    a.x = Number(clamp(wx, -15, 15).toFixed(2));
+    a.z = Number(clamp(wz, -15, 15).toFixed(2));
+    $('actXR').value = $('actXN').value = a.x.toFixed(2);
+    $('actZR').value = $('actZN').value = a.z.toFixed(2);
+    layoutAndRender();
+  });
+  fm.addEventListener('pointerup', () => { mapDrag = -1; });
+  fm.addEventListener('wheel', e => { e.preventDefault(); zoomMap(e.deltaY > 0 ? 1.15 : 0.87); }, {passive:false});
+
+  window.addEventListener('resize', layoutAndRender);
+}
+
+glState = initWebGL($('bgCanvas'));
+$('hudBackend').textContent = glState ? (glState.isGL2 ? 'WebGL2' : 'WebGL1') : '2D CPU';
+bindEvents();
+syncUI();
+if (BOOT.panoDataUri) {
+  loadPanoUrl(BOOT.panoDataUri, scene.panorama || '已内嵌全景预览');
+} else {
+  $('panoName').textContent = '校准网格（拖入 360° 图替换）';
+  makeProceduralPano();
+}
+</script>
+</body>
+</html>

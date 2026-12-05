@@ -77,6 +77,11 @@ def doctor_command(args):
                         })
                         continue
                     if getattr(adapter, 'LOCAL', False) and not getattr(adapter, 'GPU', False):
+                        if job['type'] == 'camera_project':
+                            import importlib.util
+                            ready = importlib.util.find_spec('PIL') is not None
+                            checks.append({'id': job['id'], 'environment_ready': ready, 'local_media': True, 'errors': [] if ready else ['缺少 Pillow (PIL)']})
+                            continue
                         ready = bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
                         warnings = []
                         if ready and job['type'] == 'subtitle_replace':
@@ -199,6 +204,58 @@ def add_commands(sub):
     p.add_argument('--allow-unverified', action='store_true')
     add_colab_options(p)
     p.set_defaults(fn=run_command)
+    ps = sub.add_parser('scene-stage', help='离线 360° 全景机位切片与多人骨骼占位台（零 GPU）')
+    ps.add_argument('source', nargs='?', help='360° 等距柱状全景图或 scene.json（省略则生成校准网格演示场景）')
+    ps.add_argument('-o', '--output', help='输出目录（默认按输入文件名生成 *_stage）')
+    ps.add_argument('--aspect', choices=['9:16', '16:9', '1:1', '4:3', '3:4', '21:9'], help='画幅比例（默认 9:16）')
+    ps.add_argument('--size', choices=['1K', '1.3K', '1.6K', '2K', '2.7K', '3K', '4K'], help='输出规格（默认 2K；演示场景 1K）')
+    ps.add_argument('--title', help='场景标题')
+    ps.add_argument('--image-profile', choices=['none', 'h3-image-int8', 'ph3-lora-int8', 'ph3-standalone-w4a8'], help='若机位含 prompt，串联的下游生图 profile')
+    ps.add_argument('--no-embed-pano', action='store_true', help='不在 stage.html 内嵌全景预览（减小 HTML 体积）')
+    ps.add_argument('--max-preview-width', type=int, default=2048, help='内嵌预览图最大宽度（默认 2048）')
+    ps.add_argument('--render', action='store_true', help='立即在本地 CPU 批量渲染全部 camera_project 机位 PNG（零 GPU）')
+    ps.add_argument('--open', action='store_true', help='生成后用系统默认浏览器打开 stage.html')
+    ps.set_defaults(fn=scene_stage_command)
+
+
+def scene_stage_command(args):
+    from .camera_stage import write_scene_stage
+    from .executor import execute_manifest
+    source = Path(args.source).resolve() if args.source else None
+    if args.output:
+        out_dir = Path(args.output).resolve()
+    elif source is not None:
+        out_dir = source.parent / (source.stem + '_stage')
+    else:
+        out_dir = Path.cwd() / 'scene_stage_demo'
+    written = write_scene_stage(
+        source,
+        out_dir,
+        aspect=args.aspect,
+        size=args.size,
+        embed_pano=not args.no_embed_pano,
+        max_preview_width=args.max_preview_width,
+        image_profile=args.image_profile,
+        title=args.title,
+    )
+    print('🎭 离线舞台 HTML：', written['html'])
+    print('📐 场景配置 JSON：', written['scene'])
+    if 'manifest' in written:
+        print('📋 任务清单 JSON：', written['manifest'])
+    if args.render:
+        if 'manifest' not in written:
+            raise ValueError('scene.json 未指定 panorama，无法执行 --render')
+        manifest_data = json.loads(written['manifest'].read_text(encoding='utf-8'))
+        cam_ids = {j['id'] for j in manifest_data['jobs'] if j.get('type') == 'camera_project'}
+        context = ExecutionContext(out_dir, out_dir / 'out', None, 'local', None, allow_unverified=True)
+        result = execute_manifest(written['manifest'], context, resume=False, only=cam_ids)
+        failed = [k for k in cam_ids if result['jobs'].get(k, {}).get('status') not in ('done', 'skipped')]
+        if failed:
+            raise RuntimeError('部分机位切片失败：' + ', '.join(failed))
+        print(f'✅ 本地 CPU 已渲染 {len(cam_ids)} 个机位 -> {out_dir / "out"}')
+    if args.open:
+        import webbrowser
+        webbrowser.open(written['html'].as_uri())
 
 
 def remake_command(args):

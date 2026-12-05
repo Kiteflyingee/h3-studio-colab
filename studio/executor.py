@@ -26,6 +26,7 @@ def adapter_for(job):
         'subtitle_replace': 'copy',
         'voice_replace': 'copy',
         'media_copy': 'copy',
+        'camera_project': 'camera',
     }.get(kind, 'h3')
     if kind == 'video' and job.get('mode') in ('guides', 'control'):
         module = 'h3_guides' if job['mode'] == 'guides' else 'h3_control'
@@ -84,7 +85,7 @@ def stage_job(job, context, results, local=False):
         return dict(describe_media(path), path=str(path)) if local else dict(stage_media(path, context), original_path=str(original))
 
     out = {key: [stage(v) for v in job[key]] for key in ('inputs', 'voices') if key in job}
-    for key in ('first', 'last', 'source_video', 'voice', 'align_mask'):
+    for key in ('first', 'last', 'source_video', 'voice', 'align_mask', 'panorama'):
         if job.get(key):
             out[key] = stage(job[key])
     if job.get('guides'):

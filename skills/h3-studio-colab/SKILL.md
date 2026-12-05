@@ -34,9 +34,12 @@ description: 通过 Google Colab CLI 调用云端 GPU 完成视频换人/换物�
 | **单段关键帧传播** | `type: "video_edit"`：已有切好的单段视频 + 1–16 张精修锚点图 `anchors:[{"frame":0,"image":"..."}]` | `h3-ripple`（6 步 LCM） |
 | **生成旁白音频** | `type: "tts"`：文字 + 可选最多 3 段参考音色 `voices`，生成 **2–15 秒**音频 | `h3-tts32-native` |
 
-### 工作流 4：📝 纯后期音字处理（免 GPU，CPU 秒级合成）
+### 工作流 4：📝 免 GPU 预处理与后期（CPU 毫秒级合成）
 
-- **单任务清单（`h3studio.py run --backend local` 或 Colab CPU）**：
+- **360° 全景机位切片与多人骨骼占位（`h3studio.py scene-stage [pano_or_scene.json] -o stage_dir [--aspect 9:16] [--size 2K] [--render] [--open]`）**：
+  - 生成零外部依赖的离线 WebGL 交互舞台 `stage.html`（含 2D 俯视站位图、180° 轴线、15 种短剧姿态、一键视线对齐与 PNG/JSON 导出）、`scene.json` 与 `manifest.json`。
+  - 清单内对应 `type: "camera_project"`（`profile: "media-only"`），纯 CPU 导出 `*_plate.png`（空镜底图）、`*_pose.png`（黑底 OpenPose 骨骼）与 `*_composite.png`（人偶合成图），下游 `image`（如 `h3-image-int8`）直接通过 `@CAM_ID` 引用。
+- **单任务后期清单（`h3studio.py run --backend local` 或 Colab CPU）**：
   - `type: "voice_replace"`：把已有音频文件或 `@tts_id` 贴入视频指定 `[start, end]` 时段（默认静音该段原混合音轨）。
   - `type: "subtitle_replace"`：静态区域擦除（`clear_regions`）、烧录精确字幕（`subtitles`）或固定坐标叠字（`overlays`）。
 - **整片批量改文案**：`request.json` 仅填 `copy`（字幕/叠字）不填人物商品改动时，`remake-render` 自动免 GPU 完成多版本渲染。

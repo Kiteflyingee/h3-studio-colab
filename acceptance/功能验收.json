@@ -279,6 +279,21 @@
       "limitations": "真实CPU媒体流程通过；字幕/声音仍需人工复核"
     },
     {
+      "capability": "离线 360° 机位切片与多人骨骼占位",
+      "profile": "media-only",
+      "version": "original MIT (studio/camera_stage.py + studio/scene_stage.html)",
+      "code_ready": true,
+      "environment_ready": true,
+      "gpu_verified": false,
+      "gpu_applicable": false,
+      "quality_reviewed": true,
+      "evidence": [
+        "tests/test_camera_stage.py",
+        "acceptance/verification.json"
+      ],
+      "limitations": "纯旋转球面透视切片（无遮挡空洞），支持多人 18 点骨骼与 15 种短剧姿态预设；不含 XYZ 深度点云平移与自动深度估计"
+    },
+    {
       "capability": "Colab 传输/生命周期",
       "profile": "h3-fl2va-int8",
       "version": "dependencies.lock.json + models/catalog.json",
